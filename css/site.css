@@ -786,3 +786,7 @@ html:not(.js) .gold3d { display: none; }
 .flight::before { content: ""; position: absolute; inset: 0; background: #070C22; opacity: 0; transition: opacity .4s linear; }
 .flight.on::before { opacity: 1; }
 .flight canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.hero .easy { color: var(--cream); margin-top: 16px; }
+@media (max-width: 1023px) { .hero .easy { margin-top: 12px; line-height: 1.35; } .hero-grid { gap: 14px; } .hero .addr { display: none; } } /* on a phone the button and this line are enough; the address is in the closing */
+.offer-price .extra { margin-top: 0; color: var(--dim); max-width: 30em; }
