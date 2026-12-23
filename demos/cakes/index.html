@@ -35,7 +35,13 @@ h2 { font-size: clamp(2.3rem, 5.4vw, 4rem); }
 .frame::before { content: ""; position: absolute; inset: -12px; border: 1px solid rgba(231,154,176,.55); border-radius: 999px 999px 4px 4px; }
 .frame i { position: absolute; inset: 0; border-radius: 999px 999px 4px 4px; overflow: hidden; box-shadow: 0 40px 80px -30px #000; }
 .frame i::after { content: ""; position: absolute; inset: 0; background: url("../../img/web/cake-l.webp") 66% 50% / cover; }
-@media (min-width: 900px) { .hero { grid-template-columns: 1fr 1fr; align-items: center; column-gap: 50px; padding-inline: max(40px, calc(50% - 540px)); } .copy { justify-items: start; text-align: start; } .frame { width: min(100%, 440px, 66svh); } }
+@media (min-width: 900px) {
+  /* the arch takes 46% of the screen and runs off the bottom */
+  .hero { grid-template-columns: minmax(0, 1fr) 46vw; align-items: center; column-gap: 40px; padding: 40px max(40px, calc(50% - 640px)) 0; height: calc(100svh - 36px); min-height: 560px; align-content: stretch; grid-template-rows: minmax(0, 1fr); }
+  .copy { justify-items: start; text-align: start; padding-bottom: 40px; }
+  .frame { width: 100%; aspect-ratio: auto; align-self: stretch; margin-bottom: -18px; }
+  .frame i::after { background-position: 62% 40%; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .frame i::after { animation: near 9s var(--ease) both; } @keyframes near { from { scale: 1.22; } }
   .lights i { animation: float 9s ease-in-out 3 alternate both; animation-delay: var(--d); } @keyframes float { to { translate: 24px -40px; opacity: .85; } }
@@ -56,7 +62,13 @@ dialog h3 { font-size: 1.9rem; margin-top: 14px; } dialog p { margin: 6px 0 16px
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: grow .45s var(--ease); } @keyframes grow { from { scale: .9; opacity: 0; } } }
 
 /* builder: a printed order card that fills in */
-#build { background: var(--blush); }
+#build { background: #F3DCE1; transition: background-color .5s, color .5s; }
+#build[data-top="מנטה"] { background: #D6E8EE; }
+#build[data-top="גנאש"] { background: #3A2018; color: #FBF3EC; }
+#build[data-top="גנאש"] .lead { color: #FBF3EC; }
+#build[data-top="גנאש"] .chips button { color: #FBF3EC; border-color: rgba(251,243,236,.55); }
+#build[data-top="גנאש"] .chips button[aria-pressed="true"] { background: #FBF3EC; color: var(--plum); }
+.ticket { color: var(--plum); }
 .lab { display: grid; gap: 28px; margin-top: 30px; }
 .picks { display: grid; gap: 22px; align-content: start; }
 fieldset { border: 0; padding: 0; margin: 0; }
@@ -175,7 +187,7 @@ legend { font: 500 1.35rem "Noto Serif Hebrew"; padding: 0; margin-bottom: 10px;
   document.querySelectorAll('.chips').forEach(function (g) {
     var k = g.dataset.k, btns = g.querySelectorAll('button'), out = document.getElementById('d-' + k);
     btns.forEach(function (b) {
-      function use() { btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); state[k] = b.textContent; out.textContent = b.textContent; out.style.animation = 'none'; void out.offsetWidth; out.style.animation = ''; }
+      function use() { btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); state[k] = b.textContent; out.textContent = b.textContent; if (k === 'top') document.getElementById('build').dataset.top = b.textContent; out.style.animation = 'none'; void out.offsetWidth; out.style.animation = ''; }
       b.addEventListener('click', function () { use(); message(true); });
       if (b.getAttribute('aria-pressed') === 'true') use();
     });

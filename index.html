@@ -29,10 +29,9 @@
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
 
-<!-- 3D intro overlay (decorative; the page never waits for it). Text of the skip button: -->
+<!-- 3D intro overlay (decorative, about 4 seconds, plays through; Escape closes it) -->
 <div class="intro" id="intro" aria-hidden="true">
   <canvas></canvas>
-  <button class="intro-skip" type="button">דילוג</button>
 </div>
 
 <div class="progress" aria-hidden="true"></div>
@@ -64,14 +63,29 @@
     <!-- the live composition: a computer and a phone showing one of the demo sites -->
     <div class="hero-stage" data-tilt="5">
       <div class="glow" aria-hidden="true"></div>
-      <div class="browser" data-depth="20" data-intro="box">
-        <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
-        <div class="browser-screen" data-intro="frame"><img id="hero-wide" src="img/posters/barber-1280.webp" srcset="img/posters/barber-800.webp 800w, img/posters/barber-1280.webp 1280w" sizes="(min-width: 1024px) 48vw, 94vw" width="1280" height="800" alt="הדגמה של אתר למספרה מומצאת: המסך הראשון במחשב"></div>
+      <div class="fan">
+        <div class="fan-card" data-demo="barber" data-pos="0">
+          <div class="browser" data-depth="20" data-intro="box">
+            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+            <div class="browser-screen" data-intro="frame"><img id="hero-wide" src="img/posters/barber-1280.webp" srcset="img/posters/barber-800.webp 800w, img/posters/barber-1280.webp 1280w" sizes="(min-width: 1024px) 48vw, 94vw" width="1280" height="800" alt="הדגמה של אתר למספרה מומצאת: המסך הראשון במחשב"></div>
+          </div>
+        </div>
+        <div class="fan-card" data-demo="cakes" data-pos="1" aria-hidden="true">
+          <div class="browser" data-depth="20">
+            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+            <div class="browser-screen"><img src="img/posters/cakes-1280.webp" srcset="img/posters/cakes-800.webp 800w, img/posters/cakes-1280.webp 1280w" sizes="(min-width: 1024px) 48vw, 94vw" width="1280" height="800" alt="הדגמה של אתר לעוגות מומצא: המסך הראשון במחשב"></div>
+          </div>
+        </div>
+        <div class="fan-card" data-demo="garden" data-pos="2" aria-hidden="true">
+          <div class="browser" data-depth="20">
+            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+            <div class="browser-screen"><img src="img/posters/garden-1280.webp" srcset="img/posters/garden-800.webp 800w, img/posters/garden-1280.webp 1280w" sizes="(min-width: 1024px) 48vw, 94vw" width="1280" height="800" alt="הדגמה של אתר לגינון מומצא: המסך הראשון במחשב"></div>
+          </div>
+        </div>
       </div>
       <div class="phone" data-depth="60" data-intro="box">
         <div class="phone-screen" data-intro="frame"><img id="hero-tall" class="page-scroll" src="img/posters/barber-390.webp" width="390" height="1560" alt="הדגמה של אתר למספרה מומצאת: המסך הראשון בטלפון"></div>
       </div>
-      <span class="scan" aria-hidden="true"></span>
       <span class="tag chip" data-depth="90" data-intro="box"><span data-intro="text">הדגמה</span></span>
       <div class="hero-switch" role="group" aria-label="החלפת ההדגמה שמוצגת">
         <button type="button" data-hero-demo="barber" aria-pressed="true">מספרה</button>
@@ -111,9 +125,10 @@
         </div>
         <!-- decorative animation of the three steps (the words inside are part of the picture) -->
         <div class="how-visual" aria-hidden="true">
+          <div class="hv-nums"><b>1</b><b>2</b><b>3</b></div>
           <div class="hv hv-mail">
             <div class="mail-card">
-              <div class="mail-row"><b>נושא</b><span>בקשה להדגמה לעסק שלי</span></div>
+              <div class="mail-row"><b>נושא</b><span>רוצה לראות דוגמה לאתר לעסק שלי</span></div>
               <div class="mail-body"><span class="type l1">שלום, יש לי עסק לעוגות.</span><span class="type l2">הכי חשוב: תמונות וטעמים.</span></div>
               <div class="mail-send">שליחה</div>
               <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3l14 9-6 1 4 7-3 1.5-4-7-5 4z"/></svg>
@@ -122,8 +137,7 @@
           </div>
           <div class="hv hv-build">
             <div class="build-card">
-              <i class="b b-bar"></i><i class="b b-pic"></i><i class="b b-h"></i><i class="b b-t"></i><i class="b b-btn"></i><i class="b b-c1"></i><i class="b b-c2"></i><i class="b b-c3"></i>
-              <img class="built" src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt="">
+              <i class="tile" style="--k:0;--sx:-1;--sy:-1;--pos:0% 0%"></i><i class="tile" style="--k:3;--sx:1;--sy:-1;--pos:50% 0%"></i><i class="tile" style="--k:1;--sx:1;--sy:-1;--pos:100% 0%"></i><i class="tile" style="--k:4;--sx:-1;--sy:1;--pos:0% 100%"></i><i class="tile" style="--k:2;--sx:-1;--sy:1;--pos:50% 100%"></i><i class="tile" style="--k:5;--sx:1;--sy:1;--pos:100% 100%"></i>
             </div>
           </div>
           <div class="hv hv-decide">
@@ -143,14 +157,14 @@
 <!-- ===== סוף איך זה עובד ===== -->
 
 <!-- ===== הדגמות ===== -->
-<section class="sec demos" id="demos">
+<section class="sec demos" id="demos" data-demo="garden">
   <div class="wrap">
     <div class="sec-head">
-      <h2 data-split>ככה זה יכול להיראות בטלפון</h2>
+      <h2 data-split>ככה זה יכול להיראות</h2>
       <p data-reveal>שלוש הדגמות לעסקים מומצאים. אלה לא לקוחות, ואין מאחוריהן עסק אמיתי.</p>
     </div>
-    <div class="demos-ui" data-reveal>
-      <div class="demo-tabs" role="tablist" aria-label="בחירת הדגמה">
+    <div class="demos-ui">
+      <div class="demo-tabs" data-reveal role="tablist" aria-label="בחירת הדגמה">
         <button type="button" role="tab" id="tab-barber" aria-controls="demo-barber" aria-selected="false" tabindex="-1" data-demo="barber">
           <img src="img/posters/barber-800.webp" width="800" height="500" loading="lazy" alt=""><span>מספרה</span></button>
         <button type="button" role="tab" id="tab-cakes" aria-controls="demo-cakes" aria-selected="false" tabindex="-1" data-demo="cakes">
@@ -212,8 +226,7 @@
 <!-- ===== סוף הדגמות ===== -->
 
 <!-- ===== שתי האפשרויות ===== -->
-<section class="sec packages" id="packages">
-  <div class="pk-wall" aria-hidden="true"><img src="img/posters/barber-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/garden-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/garden-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/barber-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/garden-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/barber-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt=""></div>
+<section class="sec packages on-paper" id="packages">
   <div class="wrap">
     <div class="sec-head">
       <h2 data-split>שתי אפשרויות, ומה כלול בכל אחת</h2>
@@ -276,7 +289,7 @@
       <li data-reveal data-confirm="claim-fee">אין דמי מנוי חודשיים אלינו.</li>
     </ul>
     <div class="pk-close">
-      <p class="price-line" data-reveal="shutter">המחיר? קודם רואים הדגמה. אם אהבתם, קובעים במייל מחיר פשוט והוגן.</p>
+      <p class="price-line" data-lit data-track="price">המחיר? קודם רואים הדגמה. אם אהבתם, קובעים במייל מחיר פשוט והוגן.</p>
       <p data-reveal data-confirm="domain-line">הדומיין והאחסון נשארים על שם העסק, ומשלמים עליהם ישירות לספק. אומרים לכם מראש מה זה, לפני שמתחילים.</p>
       <a class="btn btn-line" data-mail href="#contact" data-reveal>לכתוב לנו במייל</a>
     </div>
@@ -329,9 +342,11 @@
       <p class="small" data-reveal>אם אפליקציית המייל לא נפתחת, אפשר להעתיק את הכתובת ולכתוב מכל מקום.</p>
     </div>
     <!-- decorative: an empty site waiting for a business name -->
-    <div class="blank-site" aria-hidden="true" data-reveal data-tilt="4">
+    <div class="stand" data-track="stand">
+    <div class="blank-site" aria-hidden="true">
       <div class="browser-bar"><i></i><i></i><i></i><b></b></div>
-      <div class="blank-body full" data-biz="barber"><span class="blank-photo"></span><span class="blank-name" data-names="המספרה שלכם|בית העוגות שלכם|הגינון שלכם" data-bizs="barber|cakes|garden">המספרה שלכם</span><i class="w1"></i><i class="w2"></i><i class="w3"></i></div>
+      <div class="blank-body full" data-biz="barber"><span class="blank-photo" data-b="barber"></span><span class="blank-photo" data-b="cakes"></span><span class="blank-photo" data-b="garden"></span><span class="blank-name" data-names="המספרה שלכם|בית העוגות שלכם|הגינון שלכם" data-bizs="barber|cakes|garden">המספרה שלכם</span><i class="w1"></i><i class="w2"></i><i class="w3"></i></div>
+    </div>
     </div>
   </div>
 </section>

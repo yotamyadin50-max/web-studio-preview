@@ -13,7 +13,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, lerp, range, ease, easeInOut, smooth } from './util.js';
 
-const TL = { firstBlock: .45, buildEnd: 2.45, flyStart: 2.5, flyEnd: 3.95, fadeStart: 3.95, end: 4.4 };
+const TL = { firstBlock: .15, buildEnd: 2.1, flyStart: 2.15, flyEnd: 3.5, fadeStart: 3.5, end: 3.95 };
 const C = { bg: '#070C22', space: '#040716', cyan: '#45D4FF', gold: '#FFC45C', cream: '#F6EEDD' };
 const FOV = 32, GAP = 7, BASE = 10;
 
@@ -106,7 +106,7 @@ function paintGround(W, H, dpr) {
   g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
   const glow = (cx, cy, rx, ry, rgb, a, stop) => { g.save(); g.translate(hr.left + cx * hr.width, hr.top + cy * hr.height); g.scale(rx * hr.width, ry * hr.height); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(stop, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore(); };
   if (hero) {
-    glow(.88, .12, .40, .45, '69,212,255', .10, .7); glow(.24, .52, .55, .60, '47,107,255', .30, .7);
+    glow(.46, 1, .30, .40, '255,196,92', .26, .7); glow(.20, .55, .52, .78, '47,107,255', .62, .72);
     const m = document.createElement('canvas'); m.width = c.width; m.height = c.height; const q = m.getContext('2d'); q.scale(dpr, dpr);
     q.fillStyle = 'rgba(69,212,255,.09)'; for (let x = hr.left; x < W; x += 64) q.fillRect(x, 0, 1, H); for (let y = hr.top; y < H; y += 64) q.fillRect(0, y, W, 1);
     q.globalCompositeOperation = 'destination-in'; q.translate(hr.left + .3 * hr.width, hr.top + .5 * hr.height); q.scale(.7 * hr.width, .7 * hr.height);
@@ -117,7 +117,7 @@ function paintGround(W, H, dpr) {
 }
 
 export async function playIntro({ overlay, root }) {
-  const canvas = overlay.querySelector('canvas'), skipBtn = overlay.querySelector('.intro-skip');
+  const canvas = overlay.querySelector('canvas');
   const hold = /[?&]introhold=1/.test(location.search);
   let renderer;
   try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); } catch (e) { throw new Error('intro: no WebGL'); }
@@ -215,17 +215,19 @@ export async function playIntro({ overlay, root }) {
 
   // ----- run -----
   return new Promise(resolve => {
-    let raf = 0, start = 0, ended = false;
+    let raf = 0, start = 0, ended = false, guard = 0;
     const finish = () => {
-      if (ended) return; ended = true; cancelAnimationFrame(raf);
+      if (ended) return; ended = true; cancelAnimationFrame(raf); clearTimeout(guard);
       overlay.classList.add('out'); off();
       setTimeout(() => { composer.dispose(); rt.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); renderer.dispose(); resolve(); }, 460);
     };
-    const onKey = e => { if (!e.metaKey && !e.ctrlKey && !e.altKey) finish(); };
-    const off = () => { ['wheel', 'touchmove', 'scroll'].forEach(n => removeEventListener(n, finish)); removeEventListener('keydown', onKey); };
-    skipBtn.addEventListener('click', finish);
+    // the film plays through: only Escape ends it early. Meanwhile the page underneath must not scroll away.
+    const keep = e => e.preventDefault();
+    const onKey = e => { if (e.key === 'Escape') finish(); else if ([' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) e.preventDefault(); };
+    const off = () => { ['wheel', 'touchmove'].forEach(n => overlay.removeEventListener(n, keep)); removeEventListener('keydown', onKey); };
     if (hold) { window.__intro = { seek: t => frame(t), end: finish, TL, blocks: blocks.length }; frame(0); return; }
-    ['wheel', 'touchmove', 'scroll'].forEach(n => addEventListener(n, finish, { passive: true })); addEventListener('keydown', onKey);
+    ['wheel', 'touchmove'].forEach(n => overlay.addEventListener(n, keep, { passive: false })); addEventListener('keydown', onKey);
+    guard = setTimeout(finish, (TL.end + 3) * 1000); // never stuck, even if frames stop coming
     canvas.addEventListener('webglcontextlost', finish);
     const tick = now => {
       if (ended) return; if (!start) start = now;

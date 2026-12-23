@@ -37,15 +37,20 @@ function mail() {
 function chrome() {
   const header = $('.site-header'), contact = $('#contact'), hero = $('.hero, .doc-hero');
   let barOn = false;
+  const inView = new Set(); // mail buttons of the page that are on screen: then the fixed bar steps aside
   const on = () => {
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
     header.classList.toggle('is-solid', y > 24);
     root.style.setProperty('--scroll', max > 0 ? (y / max).toFixed(4) : 0);
     if (!contact || !hero) return;
-    const want = y > hero.offsetHeight * .7 && contact.getBoundingClientRect().top > innerHeight * .75 && !document.activeElement.closest('details');
+    const want = !inView.size && y > hero.offsetHeight * .7 && contact.getBoundingClientRect().top > innerHeight * .75 && !document.activeElement.closest('details');
     if (want !== barOn) { barOn = want; root.classList.toggle('bar-on', want); }
   };
   addEventListener('scroll', on, { passive: true }); on();
+  if ('IntersectionObserver' in window) {
+    const seen = new IntersectionObserver(es => { es.forEach(e => e.intersectionRatio >= .5 ? inView.add(e.target) : inView.delete(e.target)); on(); }, { threshold: [0, .5] });
+    $$('main [data-mail]').forEach(a => seen.observe(a));
+  }
   // current section in the menu
   const links = $$('.site-nav a');
   if ('IntersectionObserver' in window) {
@@ -118,19 +123,22 @@ function swapImg(old, attrs, isStale, take, before) {
 /** hero: the computer and the phone switch between the three demos (buttons, and by itself every few seconds) */
 function heroSwitch() {
   const stage = $('.hero-stage'); if (!stage) return;
-  let wide = $('#hero-wide'), tall = $('#hero-tall');
+  let tall = $('#hero-tall');
+  const cards = $$('.fan-card', stage);
   const btns = $$('[data-hero-demo]'), ids = btns.map(b => b.dataset.heroDemo);
   let cur = 0, timer = 0, turn = 0, seen = true;
-  const set = id => `img/posters/${id}-800.webp 800w, img/posters/${id}-1280.webp 1280w`;
-  const preload = () => ids.forEach(id => { warm(set(id), wide); warm(`img/posters/${id}-390.webp`); });
+  const preload = () => ids.forEach(id => warm(`img/posters/${id}-390.webp`));
   function show(i) {
     if (i === cur) return; cur = i;
     const mine = ++turn, stale = () => mine !== turn, id = ids[i], name = $(`.demo[data-demo="${id}"] h3`);
     btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-    stage.classList.remove('is-swapping'); void stage.offsetWidth; stage.classList.add('is-swapping');
-    const wideNew = { srcset: set(id), src: `img/posters/${id}-1280.webp` }, tallNew = { src: `img/posters/${id}-390.webp` };
-    if (name) { wideNew.alt = `הדגמה: ${name.textContent}, במחשב`; tallNew.alt = `הדגמה: ${name.textContent}, בטלפון`; }
-    swapImg(wide, wideNew, stale, el => { wide = el; });
+    // the three sites change places in the fan; the phone wipes to the new one
+    cards.forEach(c => {
+      const pos = (ids.indexOf(c.dataset.demo) - i + ids.length) % ids.length;
+      c.dataset.pos = pos; if (pos) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
+    });
+    const tallNew = { src: `img/posters/${id}-390.webp` };
+    if (name) tallNew.alt = `הדגמה: ${name.textContent}, בטלפון`;
     swapImg(tall, tallNew, stale, el => { tall = el; });
   }
   const auto = () => { clearInterval(timer); timer = setInterval(() => { if (seen && !calm() && !document.hidden && !root.classList.contains('intro-on')) show((cur + 1) % ids.length); }, HOLD); };
@@ -138,6 +146,7 @@ function heroSwitch() {
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .25 }).observe(stage);
   if (document.readyState === 'complete') preload(); else addEventListener('load', preload, { once: true });
   auto();
+  addEventListener('site:live', auto, { once: true }); // the first demo holds a full turn after the intro lands
 }
 
 /** #how: pinned; the scroll writes --p and the active step, CSS draws the rest */
@@ -151,6 +160,7 @@ function how(scroll) {
     pin.dataset.step = step;
     pin.style.setProperty('--t1', range(p, .03, .14).toFixed(3)); pin.style.setProperty('--t2', range(p, .14, .25).toFixed(3));
     pin.style.setProperty('--sent', range(p, .26, .31).toFixed(3)); pin.style.setProperty('--b', range(p, .36, .66).toFixed(3));
+    pin.classList.toggle('done', range(p, .36, .66) >= .92);
     meter.forEach((i, k) => i.style.setProperty('--f', range(p, [0, .34, .7][k], [.34, .7, 1][k]).toFixed(3)));
   };
   addEventListener('scroll', on, { passive: true }); addEventListener('resize', on); on();
@@ -169,6 +179,7 @@ function demos() {
     const w = shape === 'phone' ? 390 : 1280, sw = screen.clientWidth, sh = screen.clientHeight, k = sw / w;
     frame.style.width = w + 'px'; frame.style.height = Math.ceil(sh / k) + 'px'; frame.style.transform = `scale(${k})`;
   }
+  const section = $('#demos');
   function load() {
     if (frame) { frame.remove(); frame = null; }
     device.classList.add('is-locked'); tryBtn.hidden = true;
@@ -190,6 +201,7 @@ function demos() {
     i = (i + ids.length) % ids.length; if (i === cur) return; cur = i;
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
     cards.forEach((c, k) => c.classList.toggle('is-active', k === i));
+    section.dataset.demo = ids[i];
     if (focus) tabs[i].focus();
     const mine = ++turn, stale = () => mine !== turn;
     // the new poster wipes in over the old demo, and only then the live demo is replaced
@@ -207,6 +219,7 @@ function demos() {
   if ('ResizeObserver' in window) new ResizeObserver(fit).observe(screen); // refits after every size change, also during the transition
   const setShape = v => { shape = v; device.dataset.shape = v; shapes.forEach(x => x.setAttribute('aria-pressed', x.dataset.shape === v)); setPoster(); };
   if (useFrame()) setShape('desk');
+  section.dataset.demo = ids[cur];
   // "back to the site" from a demo (?d=cakes) opens on that demo
   const want = ids.indexOf(new URLSearchParams(location.search).get('d'));
   if (want >= 0 && want !== cur) show(want);
@@ -220,7 +233,7 @@ function demos() {
   screen.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   screen.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(cur + (dx > 0 ? 1 : -1)); }, { passive: true });
   addEventListener('resize', () => { if (!!frame !== (near && useFrame())) load(); else fit(); });
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { const n = es[0].isIntersecting; if (n !== near) { near = n; if (n) preload(); load(); } }, { rootMargin: '60% 0px' }).observe(ui);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { const n = es[0].isIntersecting; if (n !== near) { near = n; if (n) preload(); load(); } }, { rootMargin: '60% 0px' }).observe($('.demo-view'));
 }
 
 /** FAQ: only one answer open at a time */
@@ -235,21 +248,47 @@ function faq() {
   }));
 }
 
-/** contact: a site fills in for each business name that is typed; a soft light follows the pointer */
+/** contact: one finished site after another. The old one stays whole while its name is deleted, then it cross-fades. */
 function contactPlay() {
   const sec = $('#contact'), name = $('.blank-name'); if (!sec || !name) return;
   sec.addEventListener('pointermove', e => { if (!fine.matches || calm()) return; const r = sec.getBoundingClientRect(); sec.style.setProperty('--px', (e.clientX - r.left) + 'px'); sec.style.setProperty('--py', (e.clientY - r.top) + 'px'); });
   const body = name.parentElement, words = name.dataset.names.split('|'), bizs = name.dataset.bizs.split('|');
-  let w = 0, n = words[0].length, dir = -1, wait = 40, seen = false;
+  let w = 0, n = words[0].length, dir = -1, seen = false;
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(sec);
-  setInterval(() => {
-    if (!seen || calm() || document.hidden) return;
-    if (wait) return void wait--;
-    body.classList.remove('full');
-    n += dir; name.textContent = words[w].slice(0, n) || '\u200b';
-    if (n <= 0) { w = (w + 1) % words.length; body.dataset.biz = bizs[w]; dir = 1; wait = 3; }
-    else if (n >= words[w].length && dir > 0) { dir = -1; wait = 40; body.classList.add('full'); }
-  }, 80);
+  function tick() {
+    let next = 200;
+    if (seen && !calm() && !document.hidden) {
+      n += dir;
+      if (n <= 0) { w = (w + 1) % words.length; body.dataset.biz = bizs[w]; dir = 1; n = 1; }
+      name.textContent = words[w].slice(0, n);
+      next = dir > 0 ? 45 : 25;
+      if (dir > 0 && n >= words[w].length) { dir = -1; next = 2200; }
+    }
+    setTimeout(tick, next);
+  }
+  setTimeout(tick, 2200);
+}
+
+/** things tied to the scroll position: the price sentence lights up word by word, the closing frame stands up */
+function linked(scroll) {
+  if (reduce.matches) return;
+  const line = $('[data-lit]'), frame = $('.blank-site'), m = {};
+  let words = [], most = 0;
+  if (line) {
+    const text = line.textContent.trim(), sr = document.createElement('span');
+    sr.className = 'sr'; sr.textContent = text; line.textContent = ''; line.append(sr);
+    words = text.split(/\s+/).map(t => { const s = document.createElement('span'); s.setAttribute('aria-hidden', 'true'); s.textContent = t; line.append(s, ' '); return s; });
+  }
+  const on = () => {
+    scroll.read(scrollY, m); const vh = innerHeight;
+    if (line) {
+      most = Math.max(most, clamp((vh * .85 - m.price.top) / (vh * .4)));
+      words.forEach((s, i) => { s.style.opacity = (.3 + .7 * clamp(most * words.length - i)).toFixed(2); });
+    }
+    if (frame) frame.style.setProperty('--up', clamp((vh * .95 - m.stand.top) / (vh * .55)).toFixed(3));
+  };
+  addEventListener('scroll', on, { passive: true }); addEventListener('resize', on);
+  scroll.measure(); on();
 }
 
 /** pause button: stops everything that moves by itself */
@@ -263,7 +302,8 @@ function pauseButton() {
 
 /** the 3D intro (first visit in a session). The page under it is already complete. */
 async function intro() {
-  const done = () => { root.classList.remove('intro-on'); root.classList.add('live'); try { sessionStorage.setItem('intro', '1'); } catch (e) { } };
+  const done = () => {
+    root.classList.remove('intro-on'); root.classList.add('opening'); void root.offsetWidth; root.classList.add('live'); setTimeout(() => root.classList.remove('opening'), 900); dispatchEvent(new Event('site:live')); try { sessionStorage.setItem('intro', '1'); } catch (e) { } };
   if (!root.classList.contains('intro-on')) return done();
   if (scrollY > 4) return done();
   try {
@@ -276,5 +316,5 @@ async function intro() {
 window.__ready = true; // tells the head script that the page code arrived
 mail(); chrome(); reveals(); tilt(); heroSwitch(); faq(); pauseButton(); contactPlay();
 const scroll = createScroll();
-how(scroll); demos();
+how(scroll); demos(); linked(scroll);
 intro();

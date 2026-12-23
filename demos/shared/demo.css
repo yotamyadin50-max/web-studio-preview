@@ -12,6 +12,8 @@ img { max-width: 100%; display: block; }
 .demo-note { font-size: .9375rem; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
 @view-transition { navigation: auto; }
+::view-transition-group(demo-screen) { animation-duration: .45s; }
+@media (prefers-reduced-motion: no-preference) { body main > header.hero { view-transition-name: demo-screen; } }
 :focus-visible { outline: 3px solid #45D4FF; outline-offset: 3px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: no-preference) {

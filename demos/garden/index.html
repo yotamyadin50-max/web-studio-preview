@@ -53,22 +53,31 @@ main { overflow: clip; }
 .places button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--teal); }
 .about { margin-top: 18px; font-size: 1.25rem; font-weight: 600; min-height: 3.4em; max-width: 30em; }
 
-/* seasons: four real close-ups that dissolve into each other */
-.seasons { display: grid; gap: 34px; margin-top: 34px; align-items: center; }
+/* seasons: a full-width picture that wipes sideways, with a card over its corner */
+.year { padding: 84px 0 0; }
+.year > h2 { max-width: 1160px; margin: auto; padding-inline: 22px; }
+.seasons { position: relative; margin-top: 34px; }
 .tabs { display: flex; gap: 6px; padding: 5px; border-radius: 99px; background: var(--sand); width: max-content; max-width: 100%; }
 .tabs button { min-height: 48px; padding: 0 clamp(14px, 4vw, 26px); border: 0; border-radius: 99px; background: transparent; color: var(--teal); font: 800 1rem "Assistant"; cursor: pointer; transition: background .3s, color .3s; }
 .tabs button[aria-selected="true"] { background: var(--teal); color: var(--cream); }
-.season { position: relative; aspect-ratio: 3 / 2; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 60px -28px rgba(18,59,69,.6); }
-.season i { position: absolute; inset: 0; background: url("../../img/web/season-spring.webp") center / cover; opacity: 0; scale: 1.12; transition: opacity .8s, scale 4s var(--ease); }
+.season { position: relative; height: 52svh; min-height: 300px; overflow: hidden; }
+.season i { position: absolute; inset: 0; background: url("../../img/web/season-spring.webp") center / cover; clip-path: inset(0 0 0 100%); }
+.season i.prev { clip-path: inset(0); z-index: 1; }
+.season i.on { clip-path: inset(0); z-index: 2; transition: clip-path .7s var(--ease); }
+.card-season { position: relative; z-index: 3; margin: -40px 14px 0; padding: 20px 18px; border-radius: 18px; background: var(--cream); box-shadow: 0 30px 60px -28px rgba(18,59,69,.6); }
 .season i:nth-child(2) { background-image: url("../../img/web/season-summer.webp"); filter: saturate(1.15) brightness(1.06); }
 .season i:nth-child(3) { background-image: url("../../img/web/season-autumn.webp"); }
 .season i:nth-child(4) { background-image: url("../../img/web/season-winter.webp"); filter: saturate(.25) brightness(1.05) hue-rotate(165deg); }
-.season i.on { opacity: 1; scale: 1; }
 .todo { list-style: none; padding: 0; margin: 20px 0 0; min-height: 13em; }
 .todo li { display: flex; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid rgba(18,59,69,.2); font-size: 1.25rem; font-weight: 700; }
 .todo li::before { content: ""; flex: none; width: 22px; height: 2px; background: var(--gold); }
 @media (prefers-reduced-motion: no-preference) { .todo li { animation: slide .5s var(--ease) both; animation-delay: calc(var(--i) * .09s); } @keyframes slide { from { opacity: 0; translate: 30px 0; } } }
-@media (min-width: 900px) { .seasons { grid-template-columns: 1.1fr 1fr; gap: 60px; } }
+@media (min-width: 900px) {
+  .season { height: 70svh; min-height: 520px; }
+  .card-season { position: absolute; right: max(24px, calc(50% - 560px)); bottom: 28px; width: 440px; margin: 0; padding: 22px 26px 8px; }
+  .card-season .todo { min-height: 10.5em; }
+  .card-season .todo li { padding: 12px 0; font-size: 1.125rem; }
+}
 
 /* how to start: a path of stones that lights as you go */
 .path { background: var(--sand); }
@@ -114,11 +123,11 @@ main { overflow: clip; }
   <p class="about" aria-live="polite"></p>
 </div></section>
 
-<section class="pad">
+<section class="year">
   <h2 data-r>מה עושים <em>בכל עונה</em></h2>
   <div class="seasons">
-    <div class="season" data-r aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div data-r>
+    <div class="season" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="card-season" data-r>
       <div class="tabs" role="tablist" aria-label="עונה"></div>
       <ul class="todo" aria-live="polite"></ul>
     </div>
@@ -173,7 +182,7 @@ main { overflow: clip; }
   ];
   var pics = document.querySelectorAll('.season i'), tabs = document.querySelector('.tabs'), todo = document.querySelector('.todo'), btns = [];
   function pick(i, focus) {
-    pics.forEach(function (c, k) { c.classList.toggle('on', k === i); });
+    pics.forEach(function (c, k) { var was = c.classList.contains('on'); c.classList.toggle('prev', was && k !== i); c.classList.toggle('on', k === i); });
     btns.forEach(function (b, k) { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; }); if (focus) btns[i].focus();
     todo.innerHTML = S[i].todo.map(function (t, k) { return '<li style="--i:' + k + '">' + t + '</li>'; }).join('');
   }
