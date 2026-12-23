@@ -42,6 +42,7 @@
   <nav class="site-nav" aria-label="ניווט ראשי">
     <a href="#how" data-intro="text">איך זה עובד</a>
     <a href="#demos" data-intro="text">הדגמות</a>
+    <a href="#packages" data-intro="text">מחיר</a>
     <a href="#faq" data-intro="text">שאלות</a>
   </nav>
   <a class="btn head-mail" data-mail href="#contact" data-intro="btn">שליחת מייל</a>
@@ -99,65 +100,65 @@
 
 <!-- ===== איך זה עובד ===== -->
 <section class="sec how" id="how">
-  <div class="how-pin" data-track="how">
-    <div class="how-sticky">
-      <div class="wrap how-grid">
-        <div class="how-text">
-          <h2 data-split>שלושה מיילים, וזהו.</h2>
-          <ol class="steps">
-            <li class="step">
-              <span class="num" aria-hidden="true">1</span>
-              <h3>כותבים לנו</h3>
-              <p>שולחים מייל קצר: איזה עסק יש לכם, ומה הכי חשוב שיראו.</p>
-            </li>
-            <li class="step">
-              <span class="num" aria-hidden="true">2</span>
-              <h3>אנחנו בונים הדגמה</h3>
-              <p>בונים הדגמה אמיתית של האתר שלכם ושולחים אותה אליכם במייל. בלי לשלם כלום.</p>
-            </li>
-            <li class="step">
-              <span class="num" aria-hidden="true">3</span>
-              <h3>אתם מחליטים</h3>
-              <p>אהבתם? ממשיכים. לא אהבתם? אומרים תודה ולא משלמים. בלי לחץ ובלי התחייבות.</p>
-            </li>
-          </ol>
-          <div class="meter" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap flow" data-step="1">
+    <div class="flow-text">
+      <h2 data-split>שלושה מיילים, וזהו.</h2>
+      <ol class="flow-steps">
+        <li class="flow-step">
+          <h3><button type="button" aria-pressed="true"><span class="num" aria-hidden="true">1</span><span>כותבים לנו</span></button></h3>
+          <p>שולחים מייל קצר: איזה עסק יש לכם, ומה הכי חשוב שיראו.</p>
+        </li>
+        <li class="flow-step">
+          <h3><button type="button" aria-pressed="false"><span class="num" aria-hidden="true">2</span><span>אנחנו בונים הדגמה</span></button></h3>
+          <p>בונים הדגמה אמיתית של האתר שלכם ושולחים אותה אליכם במייל. בלי לשלם כלום.</p>
+        </li>
+        <li class="flow-step">
+          <h3><button type="button" aria-pressed="false"><span class="num" aria-hidden="true">3</span><span>אתם מחליטים</span></button></h3>
+          <p>אהבתם? ממשיכים. לא אהבתם? אומרים תודה ולא משלמים. בלי לחץ ובלי התחייבות.</p>
+        </li>
+      </ol>
+      <button type="button" class="flow-replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v5h5M5.6 10A7.5 7.5 0 1 1 4.5 14"/></svg>לראות שוב מההתחלה</button>
+    </div>
+    <!-- three pictures in the same place, same window size (decorative: the words are in the list) -->
+    <div class="flow-stage" aria-hidden="true">
+      <div class="scene s-mail">
+        <div class="browser-bar"><i></i><i></i><i></i></div>
+        <div class="scene-in">
+          <div class="mail-row"><b>נושא</b><span>רוצה לראות דוגמה לאתר לעסק שלי</span></div>
+          <p class="ln l1">שלום, יש לי עסק לעוגות.</p>
+          <p class="ln l2">הכי חשוב: תמונות וטעמים.</p>
+          <span class="send"><span>שליחה</span><span>נשלח</span></span>
+          <svg class="fly" viewBox="0 0 48 48"><path d="M44 6 4 22l14 5 3 15 8-10 10 6z"/><path class="fold" d="M44 6 18 27"/></svg>
         </div>
-        <!-- decorative animation of the three steps (the words inside are part of the picture) -->
-        <div class="how-visual" aria-hidden="true">
-          <div class="hv-nums"><b>1</b><b>2</b><b>3</b></div>
-          <div class="hv hv-mail">
-            <div class="mail-card">
-              <div class="mail-row"><b>נושא</b><span>רוצה לראות דוגמה לאתר לעסק שלי</span></div>
-              <div class="mail-body"><span class="type l1">שלום, יש לי עסק לעוגות.</span><span class="type l2">הכי חשוב: תמונות וטעמים.</span></div>
-              <div class="mail-send">שליחה</div>
-              <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3l14 9-6 1 4 7-3 1.5-4-7-5 4z"/></svg>
-            </div>
-            <svg class="plane" viewBox="0 0 48 48"><path d="M44 6 4 22l14 5 3 15 8-10 10 6z"/><path class="fold" d="M44 6 18 27"/></svg>
-          </div>
-          <div class="hv hv-build">
-            <div class="build-card">
-              <i class="tile" style="--k:0;--sx:-1;--sy:-1;--pos:0% 0%"></i><i class="tile" style="--k:3;--sx:1;--sy:-1;--pos:50% 0%"></i><i class="tile" style="--k:1;--sx:1;--sy:-1;--pos:100% 0%"></i><i class="tile" style="--k:4;--sx:-1;--sy:1;--pos:0% 100%"></i><i class="tile" style="--k:2;--sx:-1;--sy:1;--pos:50% 100%"></i><i class="tile" style="--k:5;--sx:1;--sy:1;--pos:100% 100%"></i>
-            </div>
-          </div>
-          <div class="hv hv-decide">
-            <img class="result" src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt="">
-            <div class="decide-card yes"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path pathLength="1" d="M13 25l8 8 15-17"/></svg><b>אהבתי</b><span>ממשיכים</span></div>
-            <div class="decide-card no"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path pathLength="1" d="M15 24h18"/></svg><b>לא אהבתי</b><span>לא משלמים</span></div>
+      </div>
+      <div class="scene s-build">
+        <div class="browser-bar"><i></i><i></i><i></i><b></b></div>
+        <div class="scene-in">
+          <i class="ground"></i>
+          <i class="wire" style="--k:0;inset:26% 9% 58% 57%"></i><i class="wire" style="--k:1;inset:44% 9% 42% 65%"></i><i class="wire" style="--k:2;inset:61% 9% 32% 59%"></i><i class="wire" style="--k:3;inset:70% 9% 22% 77%"></i><i class="wire arch" style="--k:4;inset:8% 49% 0 2%"></i>
+          <i class="part" style="--k:0;--cut:inset(24% 7% 42% 56%)"></i><i class="part" style="--k:1;--cut:inset(59% 7% 31% 56%)"></i><i class="part" style="--k:2;--cut:inset(69% 7% 21% 75%)"></i><i class="part" style="--k:3;--cut:inset(5% 48% 0 0)"></i>
+          <i class="part whole"></i>
+        </div>
+        <span class="mini"><i></i></span>
+      </div>
+      <div class="scene s-decide">
+        <div class="browser-bar"><i></i><i></i><i></i><b></b></div>
+        <div class="scene-in">
+          <i class="part whole"></i>
+          <div class="choice">
+            <div class="yes"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path pathLength="1" d="M13 25l8 8 15-17"/></svg><b>אהבתי</b><span>ממשיכים</span></div>
+            <div class="no"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path pathLength="1" d="M15 24h18"/></svg><b>לא אהבתי</b><span><u>לא משלמים</u></span></div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-  <div class="wrap how-after">
-    <p class="rule" data-reveal data-confirm="demo-stays">ההדגמה נבנית מהפרטים והתמונות ששלחתם, והיא נשארת אצלנו. לא משתמשים בה בלי אישור.</p>
-    <a class="btn btn-line" data-mail href="#contact" data-reveal>לכתוב לנו במייל</a>
+    <p class="flow-note" data-confirm="demo-stays">ההדגמה נבנית מהפרטים והתמונות ששלחתם, והיא נשארת אצלנו. לא משתמשים בה בלי אישור.</p>
   </div>
 </section>
 <!-- ===== סוף איך זה עובד ===== -->
 
 <!-- ===== הדגמות ===== -->
-<section class="sec demos" id="demos" data-demo="garden">
+<section class="sec demos" id="demos">
   <div class="wrap">
     <div class="sec-head">
       <h2 data-split>ככה זה יכול להיראות</h2>
@@ -217,26 +218,27 @@
         </div>
       </div>
     </div>
-    <div class="demos-after">
-      <p data-reveal>רוצים כזה לעסק שלכם? כותבים לנו מה העסק, ובונים לכם הדגמה.</p>
-      <a class="btn btn-line" data-mail href="#contact" data-reveal>לכתוב לנו במייל</a>
-    </div>
   </div>
 </section>
 <!-- ===== סוף הדגמות ===== -->
 
-<!-- ===== שתי האפשרויות ===== -->
+<!-- ===== החבילה ===== -->
 <section class="sec packages on-paper" id="packages">
   <div class="wrap">
     <div class="sec-head">
-      <h2 data-split>שתי אפשרויות, ומה כלול בכל אחת</h2>
-      <p data-reveal>שתיהן מתחילות באותו מקום: הדגמה שרואים לפני שמחליטים.</p>
+      <h2 data-split>חבילה אחת, מחיר אחד</h2>
+      <p data-reveal>מתחילים בהדגמה שרואים לפני שמחליטים.</p>
     </div>
-    <div class="pk-pair">
-      <article class="pk" data-reveal data-tilt="3">
+    <article class="offer" data-reveal>
+      <div class="offer-price">
         <h3 data-confirm="pk1-name">אתר בסיסי</h3>
+        <p class="price" data-confirm="price"><span class="sr">500 ₪ לאתר</span><span class="sum" aria-hidden="true"><b dir="ltr"><i>5</i><i>0</i><i>0</i></b><small>₪</small></span><span class="per" aria-hidden="true">לאתר</span></p>
+        <p>משלמים רק אם אהבתם את ההדגמה.</p>
+        <a class="btn btn-fill" data-mail href="#contact">לכתוב לנו במייל</a>
+      </div>
+      <div class="offer-list">
         <p class="for">לעסק שצריך כתובת ברורה ודרך קלה ליצור קשר.</p>
-        <h4>כלול</h4>
+        <h4>מה כלול</h4>
         <ul class="slat-list">
           <li data-confirm="pk1-page">עמוד אחד: מי אתם, מה מציעים, איך יוצרים קשר</li>
           <li>עיצוב שמותאם לטלפון ולמחשב</li>
@@ -260,42 +262,20 @@
             <li>שינויים אחרי המסירה</li>
           </ul>
         </details>
-      </article>
-      <article class="pk pk-plus" data-reveal data-tilt="3">
-        <span class="plus-layer" aria-hidden="true">+ חודש</span>
-        <span class="under" aria-hidden="true"></span>
-        <h3 data-confirm="pk2-name">אתר וחודש ליווי</h3>
-        <p class="for">לעסק שרוצה יד נוספת בחודש הראשון.</p>
-        <h4>כלול</h4>
-        <ul class="slat-list">
-          <li class="base-line">הכול כמו באתר הבסיסי</li>
-          <li data-confirm="pk2-checks">בחודש הראשון: שתי בדיקות בטלפון ושינויים קטנים</li>
-          <li data-confirm="pk2-start">החודש מתחיל ביום שהאתר עולה לאוויר</li>
-          <li data-confirm="pk2-renew">בלי חידוש אוטומטי ובלי חיוב נוסף</li>
-        </ul>
-        <details>
-          <summary>מה לא כלול</summary>
-          <h4>לא כלול</h4>
-          <ul class="slat-list dim">
-            <li>כל מה שלא כלול באתר הבסיסי, חוץ מהשינויים הקטנים בחודש הראשון</li>
-            <li>עמודים חדשים, עיצוב מחדש ותחזוקה אחרי החודש</li>
-          </ul>
-        </details>
-      </article>
-    </div>
+      </div>
+    </article>
     <ul class="claims">
       <li data-reveal data-confirm="claim-domain">הדומיין רשום על שם העסק שלכם.</li>
       <li data-reveal data-confirm="claim-files">אחרי התשלום הקבצים, הטקסטים והתמונות שלכם.</li>
       <li data-reveal data-confirm="claim-fee">אין דמי מנוי חודשיים אלינו.</li>
     </ul>
     <div class="pk-close">
-      <p class="price-line" data-lit data-track="price">המחיר? קודם רואים הדגמה. אם אהבתם, קובעים במייל מחיר פשוט והוגן.</p>
-      <p data-reveal data-confirm="domain-line">הדומיין והאחסון נשארים על שם העסק, ומשלמים עליהם ישירות לספק. אומרים לכם מראש מה זה, לפני שמתחילים.</p>
-      <a class="btn btn-line" data-mail href="#contact" data-reveal>לכתוב לנו במייל</a>
+      <p class="price-line" data-lit>המחיר? 500&nbsp;₪ לאתר. קודם רואים הדגמה, ומשלמים רק אם אהבתם.</p>
+      <p data-reveal data-confirm="domain-line">הדומיין והאחסון לא כלולים במחיר. הם נשארים על שם העסק, ומשלמים עליהם ישירות לספק. אומרים לכם מראש מה זה, לפני שמתחילים.</p>
     </div>
   </div>
 </section>
-<!-- ===== סוף שתי האפשרויות ===== -->
+<!-- ===== סוף החבילה ===== -->
 
 <!-- ===== שאלות נפוצות ===== -->
 <section class="sec faq on-paper" id="faq">
@@ -319,7 +299,7 @@
       </details>
       <details data-reveal>
         <summary>אפשר לשנות אחרי שהאתר באוויר?</summary>
-        <div class="answer"><p data-confirm="faq-change">כן. בחבילה עם חודש ליווי יש שינויים קטנים בחודש הראשון. מעבר לזה, או בחבילה הבסיסית, אומרים מראש מה השינוי דורש, לפני שמתחילים.</p></div>
+        <div class="answer"><p data-confirm="faq-change">כן. סבב תיקונים אחד כלול במחיר. שינויים אחרי המסירה הם בנפרד, ואומרים מראש מה הם דורשים לפני שמתחילים.</p></div>
       </details>
       <details data-reveal>
         <summary>יש לי כבר אתר. אפשר לחדש אותו?</summary>
@@ -342,10 +322,10 @@
       <p class="small" data-reveal>אם אפליקציית המייל לא נפתחת, אפשר להעתיק את הכתובת ולכתוב מכל מקום.</p>
     </div>
     <!-- decorative: an empty site waiting for a business name -->
-    <div class="stand" data-track="stand">
+    <div class="stand">
     <div class="blank-site" aria-hidden="true">
       <div class="browser-bar"><i></i><i></i><i></i><b></b></div>
-      <div class="blank-body full" data-biz="barber"><span class="blank-photo" data-b="barber"></span><span class="blank-photo" data-b="cakes"></span><span class="blank-photo" data-b="garden"></span><span class="blank-name" data-names="המספרה שלכם|בית העוגות שלכם|הגינון שלכם" data-bizs="barber|cakes|garden">המספרה שלכם</span><i class="w1"></i><i class="w2"></i><i class="w3"></i></div>
+      <div class="blank-body" data-biz="barber"><span class="blank-photo on" data-b="barber"></span><span class="blank-photo" data-b="cakes"></span><span class="blank-photo" data-b="garden"></span><div class="blank-panel"><span class="blank-name" data-names="המספרה שלכם|בית העוגות שלכם|הגינון שלכם" data-bizs="barber|cakes|garden">המספרה שלכם</span><i class="w1"></i><i class="w2"></i><i class="w3"></i></div></div>
     </div>
     </div>
   </div>

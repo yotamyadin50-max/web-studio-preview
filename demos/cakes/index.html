@@ -62,12 +62,8 @@ dialog h3 { font-size: 1.9rem; margin-top: 14px; } dialog p { margin: 6px 0 16px
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: grow .45s var(--ease); } @keyframes grow { from { scale: .9; opacity: 0; } } }
 
 /* builder: a printed order card that fills in */
-#build { background: #F3DCE1; transition: background-color .5s, color .5s; }
-#build[data-top="מנטה"] { background: #D6E8EE; }
-#build[data-top="גנאש"] { background: #3A2018; color: #FBF3EC; }
-#build[data-top="גנאש"] .lead { color: #FBF3EC; }
-#build[data-top="גנאש"] .chips button { color: #FBF3EC; border-color: rgba(251,243,236,.55); }
-#build[data-top="גנאש"] .chips button[aria-pressed="true"] { background: #FBF3EC; color: var(--plum); }
+#build { background: #F3DCE1; }
+
 .ticket { color: var(--plum); }
 .lab { display: grid; gap: 28px; margin-top: 30px; }
 .picks { display: grid; gap: 22px; align-content: start; }
@@ -187,7 +183,7 @@ legend { font: 500 1.35rem "Noto Serif Hebrew"; padding: 0; margin-bottom: 10px;
   document.querySelectorAll('.chips').forEach(function (g) {
     var k = g.dataset.k, btns = g.querySelectorAll('button'), out = document.getElementById('d-' + k);
     btns.forEach(function (b) {
-      function use() { btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); state[k] = b.textContent; out.textContent = b.textContent; if (k === 'top') document.getElementById('build').dataset.top = b.textContent; out.style.animation = 'none'; void out.offsetWidth; out.style.animation = ''; }
+      function use() { btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); state[k] = b.textContent; out.textContent = b.textContent; out.style.animation = 'none'; void out.offsetWidth; out.style.animation = ''; }
       b.addEventListener('click', function () { use(); message(true); });
       if (b.getAttribute('aria-pressed') === 'true') use();
     });

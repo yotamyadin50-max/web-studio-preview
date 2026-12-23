@@ -20,3 +20,5 @@ img { max-width: 100%; display: block; }
   .js [data-r] { opacity: 0; transform: translateY(28px); transition: opacity .7s cubic-bezier(.2,0,0,1), transform .8s cubic-bezier(.2,0,0,1); transition-delay: var(--dl, 0s); }
   .js [data-r].in { opacity: 1; transform: none; }
 }
+/* inside the site's screen the picture is already there: the live demo must not replay its own entrance over it */
+.embed header.hero, .embed header.hero *, .embed header.hero *::before, .embed header.hero *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
