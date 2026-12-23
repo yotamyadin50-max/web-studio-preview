@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="אתר הדגמה לעסק גינון מומצא.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>ירוק עד, גינון | הדגמה</title>
+<link rel="stylesheet" href="../shared/demo.css">
+<style>
+:root { --cream: #F6F1E4; --sand: #ECE3CC; --teal: #123B45; --teal2: #2E5A63; --gold: #F0A51E; --leaf: #5E8C45; --ease: cubic-bezier(.2,0,0,1); }
+html { scroll-behavior: smooth; background: var(--cream); }
+body { background: var(--cream); color: var(--teal); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: "Noto Serif Hebrew", serif; font-weight: 500; line-height: 1.14; }
+h1 { font-size: clamp(3rem, 8.4vw, 6.4rem); }
+h2 { font-size: clamp(2.3rem, 5vw, 3.8rem); }
+h1 em, h2 em { font-style: normal; font-weight: 800; background: linear-gradient(var(--gold), var(--gold)) 0 92% / 100% .12em no-repeat; }
+.pad { padding: 84px 22px; max-width: 1160px; margin: auto; }
+.lead { font-size: 1.1875rem; max-width: 23em; color: var(--teal2); margin-top: 16px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 30px; border: 0; border-radius: 99px; background: var(--teal); color: var(--cream); font: 700 1.125rem/1 "Assistant", sans-serif; cursor: pointer; text-decoration: none; transition: background .25s, color .25s; }
+.btn::after { content: ""; width: 16px; height: 2px; background: var(--gold); transition: width .35s var(--ease); }
+.btn:hover::after { width: 30px; }
+.btn:hover { background: #0C2A31; }
+
+/* opening */
+body { overflow-x: clip; }
+main { overflow: clip; }
+.hero { display: grid; gap: 34px; padding-block: 44px 64px; min-height: calc(100svh - 36px); align-content: center; }
+.hero .btn { margin-top: 24px; }
+.arch { position: relative; width: min(100%, 460px); margin-inline: auto; }
+.arch .photo { aspect-ratio: 4 / 5.1; border-radius: 999px 999px 16px 16px; overflow: hidden; box-shadow: 0 30px 60px -28px rgba(18,59,69,.6); }
+.arch .photo i { display: block; width: 100%; height: 100%; background: url("../../img/web/garden-s.webp") 30% 100% / cover; }
+.arch::before { content: ""; position: absolute; inset: -14px; border: 1.5px solid var(--gold); border-radius: 999px 999px 24px 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .arch .photo { animation: open 1.2s var(--ease) both; } .arch::before { animation: open 1.6s .3s var(--ease) both; } .arch .photo i { animation: near 10s var(--ease) both; }
+  @keyframes open { from { clip-path: inset(100% 0 0 0); } } @keyframes near { from { scale: 1.2; } }
+}
+@media (min-width: 900px) { .hero { grid-template-columns: 1fr 1fr; align-items: center; column-gap: 60px; } .arch { width: min(100%, 460px, 56svh); } }
+
+/* look around: the real yard, press a place to come closer */
+.ba { background: var(--teal); color: var(--cream); }
+.ba .lead { color: #CFE0DF; }
+.yard { position: relative; margin-top: 30px; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 3; box-shadow: 0 30px 70px -30px #000; }
+.yard .pic { position: absolute; inset: 0; background: url("../../img/web/garden-l.webp") center / cover; transform-origin: var(--x, 50%) var(--y, 50%); transform: scale(var(--z, 1)); transition: transform 1.3s var(--ease), transform-origin 1.3s var(--ease); }
+.spot { position: absolute; left: var(--x); top: var(--y); width: 48px; height: 48px; margin: -24px; border: 0; border-radius: 50%; background: rgba(18,59,69,.35); cursor: pointer; transition: opacity .3s; }
+.spot::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px var(--cream); }
+.yard.zoom .spot { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .spot::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 2px solid var(--cream); animation: ping 2s ease-out 6 both; } @keyframes ping { from { scale: .5; } to { scale: 1.4; opacity: 0; } } }
+.places { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.places button { min-height: 48px; padding: 0 20px; border-radius: 99px; border: 1.5px solid rgba(246,241,228,.45); background: transparent; color: var(--cream); font: 700 1rem "Assistant"; cursor: pointer; transition: background .25s, color .25s; }
+.places button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--teal); }
+.about { margin-top: 18px; font-size: 1.25rem; font-weight: 600; min-height: 3.4em; max-width: 30em; }
+
+/* seasons: four real close-ups that dissolve into each other */
+.seasons { display: grid; gap: 34px; margin-top: 34px; align-items: center; }
+.tabs { display: flex; gap: 6px; padding: 5px; border-radius: 99px; background: var(--sand); width: max-content; max-width: 100%; }
+.tabs button { min-height: 48px; padding: 0 clamp(14px, 4vw, 26px); border: 0; border-radius: 99px; background: transparent; color: var(--teal); font: 800 1rem "Assistant"; cursor: pointer; transition: background .3s, color .3s; }
+.tabs button[aria-selected="true"] { background: var(--teal); color: var(--cream); }
+.season { position: relative; aspect-ratio: 3 / 2; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 60px -28px rgba(18,59,69,.6); }
+.season i { position: absolute; inset: 0; background: url("../../img/web/season-spring.webp") center / cover; opacity: 0; scale: 1.12; transition: opacity .8s, scale 4s var(--ease); }
+.season i:nth-child(2) { background-image: url("../../img/web/season-summer.webp"); filter: saturate(1.15) brightness(1.06); }
+.season i:nth-child(3) { background-image: url("../../img/web/season-autumn.webp"); }
+.season i:nth-child(4) { background-image: url("../../img/web/season-winter.webp"); filter: saturate(.25) brightness(1.05) hue-rotate(165deg); }
+.season i.on { opacity: 1; scale: 1; }
+.todo { list-style: none; padding: 0; margin: 20px 0 0; min-height: 13em; }
+.todo li { display: flex; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid rgba(18,59,69,.2); font-size: 1.25rem; font-weight: 700; }
+.todo li::before { content: ""; flex: none; width: 22px; height: 2px; background: var(--gold); }
+@media (prefers-reduced-motion: no-preference) { .todo li { animation: slide .5s var(--ease) both; animation-delay: calc(var(--i) * .09s); } @keyframes slide { from { opacity: 0; translate: 30px 0; } } }
+@media (min-width: 900px) { .seasons { grid-template-columns: 1.1fr 1fr; gap: 60px; } }
+
+/* how to start: a path of stones that lights as you go */
+.path { background: var(--sand); }
+.stones { list-style: none; padding: 0; margin: 44px 0 0; display: grid; gap: 26px; }
+.stones li { background: var(--cream); border-radius: 14px; padding: 28px 30px; box-shadow: 0 18px 30px -22px rgba(18,59,69,.5); }
+.stones b { font: 800 1rem "Assistant"; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--gold); }
+.stones h3 { font-size: 1.7rem; margin: 10px 0 4px; }
+@media (min-width: 900px) { .stones { grid-template-columns: repeat(3, 1fr); } .stones li:nth-child(2) { translate: 0 34px; } .stones li:nth-child(3) { translate: 0 68px; } .path .pad { padding-bottom: 150px; } }
+
+/* visit */
+.visit { position: relative; color: var(--cream); background: linear-gradient(rgba(18,59,69,.9), rgba(18,59,69,.72)), url("../../img/web/garden-s.webp") center / cover; }
+.visit .pad { text-align: center; }
+.days { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 28px 0 22px; }
+.days button { min-height: 48px; padding: 0 20px; border-radius: 99px; border: 1.5px solid rgba(246,241,228,.6); background: transparent; color: var(--cream); font: 700 1rem "Assistant"; cursor: pointer; }
+.days button[aria-pressed="true"] { background: var(--cream); color: var(--teal); }
+.visit .btn { background: var(--gold); color: var(--teal); }
+.visit .btn::after { background: var(--teal); }
+.note { margin-top: 16px; font-weight: 700; }
+</style>
+<script src="../shared/demo.js"></script>
+</head>
+<body>
+<div class="demo-strip"><span>הדגמה · עסק מומצא</span><a href="../../?d=garden#demos">חזרה לאתר</a></div>
+<main>
+<header class="pad hero">
+  <div>
+    <h1>גינה שכיף<br><em>לצאת</em> אליה</h1>
+    <p class="lead">ירוק עד. תכנון, שתילה ותחזוקה של גינות פרטיות וחצרות.</p>
+    <a class="btn" href="#visit">לתאם ביקור בגינה</a>
+  </div>
+  <div class="arch" role="img" aria-label="חצר עם דק עץ, כיסאות ועצים בצבעי סתיו">
+    <div class="photo"><i></i></div>
+  </div>
+</header>
+
+<section class="ba"><div class="pad">
+  <h2 data-r>מסתכלים <em>מקרוב</em></h2>
+  <p class="lead" data-r>בוחרים מקום בחצר ורואים במה מטפלים שם.</p>
+  <div class="yard" id="yard" data-r>
+    <div class="pic" role="img" aria-label="חצר עם דק עץ, נדנדה, כיסאות, עציצים ועצים בצבעי סתיו"></div>
+  </div>
+  <div class="places" role="group" aria-label="מקומות בחצר"></div>
+  <p class="about" aria-live="polite"></p>
+</div></section>
+
+<section class="pad">
+  <h2 data-r>מה עושים <em>בכל עונה</em></h2>
+  <div class="seasons">
+    <div class="season" data-r aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div data-r>
+      <div class="tabs" role="tablist" aria-label="עונה"></div>
+      <ul class="todo" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="path"><div class="pad">
+  <h2 data-r>איך <em>מתחילים</em></h2>
+  <ol class="stones">
+    <li data-r><b>1</b><h3>ביקור</h3><p>עוברים יחד בחצר, מודדים ושומעים מה חשוב לכם.</p></li>
+    <li data-r style="--dl:.15s"><b>2</b><h3>תוכנית</h3><p>שרטוט פשוט: איפה צל, איפה ישיבה ומה שותלים.</p></li>
+    <li data-r style="--dl:.3s"><b>3</b><h3>עבודה</h3><p>מפנים, מכינים קרקע, שותלים ומסבירים איך להשקות.</p></li>
+  </ol>
+</div></section>
+
+<section class="visit" id="visit"><div class="pad">
+  <h2 data-r>מתי נוח <em>לבוא?</em></h2>
+  <div class="days" data-r><button type="button" aria-pressed="false">בוקר</button><button type="button" aria-pressed="false">צהריים</button><button type="button" aria-pressed="false">אחר הצהריים</button><button type="button" aria-pressed="false">יום שישי</button></div>
+  <button class="btn" type="button" data-demo-action="v-msg" data-r>לבקש ביקור</button>
+  <p class="note" id="v-msg" hidden>זו הדגמה. לא נקבע ביקור ולא נשלח דבר.</p>
+</div></section>
+</main>
+<script>
+(function () {
+  /* look around the yard */
+  var P = [
+    { n: 'כל החצר', z: 1, x: 50, y: 50, t: 'תכנון אחד לכל החצר: איפה יושבים, איפה צל ומה שותלים.' },
+    { n: 'פינת הישיבה', z: 2.1, x: 30, y: 64, t: 'דק, ריהוט וצמחייה מסביב. מתכננים כך שיהיה נוח לשבת.' },
+    { n: 'העצים', z: 2.2, x: 22, y: 8, t: 'גיזום בזמן הנכון שומר על עץ בריא ועל צל איפה שצריך.' },
+    { n: 'עציצים ופרחים', z: 2.6, x: 14, y: 88, t: 'שתילה עונתית באדניות ובעציצים, והשקיה שמתאימה להם.' },
+    { n: 'שיחים וגבולות', z: 2.1, x: 90, y: 66, t: 'גדר חיה ושיחים שמפרידים מהשכנים ונשארים מסודרים.' }
+  ];
+  var yard = document.getElementById('yard'), places = document.querySelector('.places'), about = document.querySelector('.about'), pb = [];
+  function go(i) {
+    var p = P[i]; yard.style.setProperty('--z', p.z); yard.style.setProperty('--x', p.x + '%'); yard.style.setProperty('--y', p.y + '%'); yard.classList.toggle('zoom', i > 0);
+    pb.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i); }); about.textContent = p.t;
+  }
+  P.forEach(function (p, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = p.n; b.addEventListener('click', function () { go(i); }); places.appendChild(b); pb.push(b);
+    if (!i) return;
+    var d = document.createElement('button'); d.type = 'button'; d.className = 'spot'; d.setAttribute('aria-label', p.n); d.tabIndex = -1; d.style.setProperty('--x', p.x + '%'); d.style.setProperty('--y', Math.max(8, p.y) + '%'); d.addEventListener('click', function () { go(i); }); yard.appendChild(d);
+  });
+  yard.querySelector('.pic').addEventListener('click', function () { go(0); });
+  go(0);
+
+  /* seasons */
+  var S = [
+    { n: 'אביב', c: ['#7FB05A', '#94C06A', '#F3B7C9'], r: 1, todo: ['שתילה של פרחים ותבלינים', 'דישון עדין אחרי החורף', 'בדיקה של מערכת ההשקיה'] },
+    { n: 'קיץ', c: ['#4F8348', '#5E9450', '#76A860'], r: 1.08, todo: ['כוונון השקיה לימים חמים', 'חיפוי קרקע נגד התייבשות', 'גיזום קל ופינות צל'] },
+    { n: 'סתיו', c: ['#F0A51E', '#F6C23F', '#D9822B'], r: .96, fall: 1, todo: ['איסוף עלים וניקוי', 'שתילת עצים ושיחים', 'הכנת הקרקע לגשם'] },
+    { n: 'חורף', c: ['#9FB4AE', '#B7C7C0', '#8AA39C'], r: .68, todo: ['גיזום עצים בתרדמת', 'ניקוז לפני שהכול מוצף', 'תכנון לאביב'] }
+  ];
+  var pics = document.querySelectorAll('.season i'), tabs = document.querySelector('.tabs'), todo = document.querySelector('.todo'), btns = [];
+  function pick(i, focus) {
+    pics.forEach(function (c, k) { c.classList.toggle('on', k === i); });
+    btns.forEach(function (b, k) { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; }); if (focus) btns[i].focus();
+    todo.innerHTML = S[i].todo.map(function (t, k) { return '<li style="--i:' + k + '">' + t + '</li>'; }).join('');
+  }
+  S.forEach(function (s, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = s.n; tabs.appendChild(b); btns.push(b);
+    b.addEventListener('click', function () { pick(i); });
+    b.addEventListener('keydown', function (e) { var d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); pick((i + d + 4) % 4, true); } });
+  });
+  pick(2);
+  var days = document.querySelectorAll('.days button');
+  days.forEach(function (d) { d.addEventListener('click', function () { days.forEach(function (x) { x.setAttribute('aria-pressed', x === d); }); }); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ===== כותרת הדף בגוגל ובלשונית ===== -->
+<title>אתר לעסק קטן | לא אהבת? לא משלם.</title>
+<meta name="description" content="אתרים לעסקים קטנים. כותבים לנו במייל, אנחנו בונים הדגמה אמיתית של האתר שלכם, ואתם משלמים רק אם אהבתם.">
+<meta name="theme-color" content="#070C22">
+<meta property="og:type" content="website">
+<meta property="og:title" content="אתר לעסק קטן | לא אהבת? לא משלם.">
+<meta property="og:description" content="בונים לכם הדגמה אמיתית של האתר, ומשלמים רק אם אהבתם.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/noto-serif-hebrew-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script src="config.js"></script>
+<script>
+// first paint decisions (kept tiny): JS is on; draft tags; should the 3D intro play?
+(function (d, s) { var c = d.classList; c.add('js'); if (s.draft && s.tags) c.add('draft'); if (/PLACEHOLDER/.test(s.email)) c.add('no-mail');
+  setTimeout(function () { if (!window.__ready) c.remove('js'); }, 4000);
+  try { if (s.intro && !/[?&]intro=0/.test(location.search) && (/[?&]intro=1/.test(location.search) || (!sessionStorage.getItem('intro') && !location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('intro-on'); } catch (e) {}
+})(document.documentElement, window.SITE || {});
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+
+<!-- 3D intro overlay (decorative; the page never waits for it). Text of the skip button: -->
+<div class="intro" id="intro" aria-hidden="true">
+  <canvas></canvas>
+  <button class="intro-skip" type="button">דילוג</button>
+</div>
+
+<div class="progress" aria-hidden="true"></div>
+
+<!-- ===== תפריט עליון ===== -->
+<header class="site-header" data-intro="bar">
+  <a class="wordmark" href="#top" data-intro="text">האתר שלך</a>
+  <nav class="site-nav" aria-label="ניווט ראשי">
+    <a href="#how" data-intro="text">איך זה עובד</a>
+    <a href="#demos" data-intro="text">הדגמות</a>
+    <a href="#faq" data-intro="text">שאלות</a>
+  </nav>
+  <a class="btn head-mail" data-mail href="#contact" data-intro="btn">שליחת מייל</a>
+</header>
+
+<main id="main">
+
+<!-- ===== פתיח ===== -->
+<section class="sec hero" id="top">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <h1><span data-intro="text">לא אהבת?</span> <span data-intro="text">לא משלם.</span></h1>
+      <p class="support" data-intro="lines">אנחנו בונים אתרים לעסקים קטנים. קודם בונים לכם הדגמה אמיתית, ורק אם אהבתם ממשיכים.</p>
+      <a class="btn btn-fill" data-mail href="#contact" data-intro="btn">לכתוב לנו במייל</a>
+      <p class="addr small" data-intro="lines">או לכתוב ישירות ל-<bdi dir="ltr" data-email></bdi></p>
+    </div>
+    <!-- the live composition: a computer and a phone showing one of the demo sites -->
+    <div class="hero-stage" data-tilt="5">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="browser" data-depth="20" data-intro="box">
+        <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+        <div class="browser-screen" data-intro="frame"><img id="hero-wide" src="img/posters/barber-1280.webp" srcset="img/posters/barber-800.webp 800w, img/posters/barber-1280.webp 1280w" sizes="(min-width: 1024px) 48vw, 94vw" width="1280" height="800" alt="הדגמה של אתר למספרה מומצאת: המסך הראשון במחשב"></div>
+      </div>
+      <div class="phone" data-depth="60" data-intro="box">
+        <div class="phone-screen" data-intro="frame"><img id="hero-tall" class="page-scroll" src="img/posters/barber-390.webp" width="390" height="1560" alt="הדגמה של אתר למספרה מומצאת: המסך הראשון בטלפון"></div>
+      </div>
+      <span class="scan" aria-hidden="true"></span>
+      <span class="tag chip" data-depth="90" data-intro="box"><span data-intro="text">הדגמה</span></span>
+      <div class="hero-switch" role="group" aria-label="החלפת ההדגמה שמוצגת">
+        <button type="button" data-hero-demo="barber" aria-pressed="true">מספרה</button>
+        <button type="button" data-hero-demo="cakes" aria-pressed="false">עוגות</button>
+        <button type="button" data-hero-demo="garden" aria-pressed="false">גינון</button>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ===== סוף פתיח ===== -->
+
+<!-- ===== איך זה עובד ===== -->
+<section class="sec how" id="how">
+  <div class="how-pin" data-track="how">
+    <div class="how-sticky">
+      <div class="wrap how-grid">
+        <div class="how-text">
+          <h2 data-split>שלושה מיילים, וזהו.</h2>
+          <ol class="steps">
+            <li class="step">
+              <span class="num" aria-hidden="true">1</span>
+              <h3>כותבים לנו</h3>
+              <p>שולחים מייל קצר: איזה עסק יש לכם, ומה הכי חשוב שיראו.</p>
+            </li>
+            <li class="step">
+              <span class="num" aria-hidden="true">2</span>
+              <h3>אנחנו בונים הדגמה</h3>
+              <p>בונים הדגמה אמיתית של האתר שלכם ושולחים אותה אליכם במייל. בלי לשלם כלום.</p>
+            </li>
+            <li class="step">
+              <span class="num" aria-hidden="true">3</span>
+              <h3>אתם מחליטים</h3>
+              <p>אהבתם? ממשיכים. לא אהבתם? אומרים תודה ולא משלמים. בלי לחץ ובלי התחייבות.</p>
+            </li>
+          </ol>
+          <div class="meter" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+        <!-- decorative animation of the three steps (the words inside are part of the picture) -->
+        <div class="how-visual" aria-hidden="true">
+          <div class="hv hv-mail">
+            <div class="mail-card">
+              <div class="mail-row"><b>נושא</b><span>בקשה להדגמה לעסק שלי</span></div>
+              <div class="mail-body"><span class="type l1">שלום, יש לי עסק לעוגות.</span><span class="type l2">הכי חשוב: תמונות וטעמים.</span></div>
+              <div class="mail-send">שליחה</div>
+              <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3l14 9-6 1 4 7-3 1.5-4-7-5 4z"/></svg>
+            </div>
+            <svg class="plane" viewBox="0 0 48 48"><path d="M44 6 4 22l14 5 3 15 8-10 10 6z"/><path class="fold" d="M44 6 18 27"/></svg>
+          </div>
+          <div class="hv hv-build">
+            <div class="build-card">
+              <i class="b b-bar"></i><i class="b b-pic"></i><i class="b b-h"></i><i class="b b-t"></i><i class="b b-btn"></i><i class="b b-c1"></i><i class="b b-c2"></i><i class="b b-c3"></i>
+              <img class="built" src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt="">
+            </div>
+          </div>
+          <div class="hv hv-decide">
+            <img class="result" src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt="">
+            <div class="decide-card yes"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path pathLength="1" d="M13 25l8 8 15-17"/></svg><b>אהבתי</b><span>ממשיכים</span></div>
+            <div class="decide-card no"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path pathLength="1" d="M15 24h18"/></svg><b>לא אהבתי</b><span>לא משלמים</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap how-after">
+    <p class="rule" data-reveal data-confirm="demo-stays">ההדגמה נבנית מהפרטים והתמונות ששלחתם, והיא נשארת אצלנו. לא משתמשים בה בלי אישור.</p>
+    <a class="btn btn-line" data-mail href="#contact" data-reveal>לכתוב לנו במייל</a>
+  </div>
+</section>
+<!-- ===== סוף איך זה עובד ===== -->
+
+<!-- ===== הדגמות ===== -->
+<section class="sec demos" id="demos">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 data-split>ככה זה יכול להיראות בטלפון</h2>
+      <p data-reveal>שלוש הדגמות לעסקים מומצאים. אלה לא לקוחות, ואין מאחוריהן עסק אמיתי.</p>
+    </div>
+    <div class="demos-ui" data-reveal>
+      <div class="demo-tabs" role="tablist" aria-label="בחירת הדגמה">
+        <button type="button" role="tab" id="tab-barber" aria-controls="demo-barber" aria-selected="false" tabindex="-1" data-demo="barber">
+          <img src="img/posters/barber-800.webp" width="800" height="500" loading="lazy" alt=""><span>מספרה</span></button>
+        <button type="button" role="tab" id="tab-cakes" aria-controls="demo-cakes" aria-selected="false" tabindex="-1" data-demo="cakes">
+          <img src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt=""><span>עוגות</span></button>
+        <button type="button" role="tab" id="tab-garden" aria-controls="demo-garden" aria-selected="true" data-demo="garden">
+          <img src="img/posters/garden-800.webp" width="800" height="500" loading="lazy" alt=""><span>גינון</span></button>
+      </div>
+      <!-- the device that shows the chosen demo. Desktop: the real demo runs inside (iframe). Phone: a moving picture + the open button. -->
+      <div class="demo-view">
+        <div class="glow" aria-hidden="true"></div>
+        <div class="device" data-shape="phone">
+          <div class="device-bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+          <div class="device-screen">
+            <img class="device-poster page-scroll" id="demo-poster" src="img/posters/garden-390.webp" width="390" height="1560" loading="lazy" alt="הדגמה של אתר לגינון מומצא: המסך הראשון בטלפון">
+            <button class="device-try" type="button" hidden>לחיצה כדי לנסות כאן</button>
+          </div>
+        </div>
+        <div class="mate" aria-hidden="true"><img class="page-scroll" id="demo-mate" src="img/posters/garden-390.webp" width="390" height="1560" loading="lazy" alt=""></div>
+      </div>
+      <div class="demos-side">
+        <div class="demo-cards">
+          <article class="demo" id="demo-barber" role="tabpanel" aria-labelledby="tab-barber" data-demo="barber">
+            <span class="tag">הדגמה</span>
+            <h3>מספרה</h3>
+            <p>המנורות נדלקות, לוחצים על שירות ובוחרים שעה. רואים גם מתי פתוח ואיך נראה ביקור.</p>
+            <a class="btn btn-line demo-open" href="demos/barber/">לפתוח את ההדגמה במסך מלא</a>
+          </article>
+          <article class="demo" id="demo-cakes" role="tabpanel" aria-labelledby="tab-cakes" data-demo="cakes">
+            <span class="tag">הדגמה</span>
+            <h3>עוגות בהזמנה אישית</h3>
+            <p>העוגה מקרוב, בוחרים טעמים, וההודעה להזמנה נכתבת לבד.</p>
+            <a class="btn btn-line demo-open" href="demos/cakes/">לפתוח את ההדגמה במסך מלא</a>
+          </article>
+          <article class="demo is-active" id="demo-garden" role="tabpanel" aria-labelledby="tab-garden" data-demo="garden">
+            <span class="tag">הדגמה</span>
+            <h3>גינון</h3>
+            <p>מסתכלים מקרוב על חצר, רואים מה עושים בכל עונה ואיך מתחילים.</p>
+            <a class="btn btn-line demo-open" href="demos/garden/">לפתוח את ההדגמה במסך מלא</a>
+          </article>
+        </div>
+        <div class="demo-controls">
+        <div class="demo-arrows">
+          <button type="button" data-step="-1" aria-label="להדגמה הקודמת">→</button>
+          <button type="button" data-step="1" aria-label="להדגמה הבאה">←</button>
+        </div>
+        <div class="demo-tools" role="group" aria-label="גודל המסך">
+          <button type="button" data-shape="phone" aria-pressed="true">טלפון</button>
+          <button type="button" data-shape="desk" aria-pressed="false">מחשב</button>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="demos-after">
+      <p data-reveal>רוצים כזה לעסק שלכם? כותבים לנו מה העסק, ובונים לכם הדגמה.</p>
+      <a class="btn btn-line" data-mail href="#contact" data-reveal>לכתוב לנו במייל</a>
+    </div>
+  </div>
+</section>
+<!-- ===== סוף הדגמות ===== -->
+
+<!-- ===== שתי האפשרויות ===== -->
+<section class="sec packages" id="packages">
+  <div class="pk-wall" aria-hidden="true"><img src="img/posters/barber-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/garden-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/garden-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/barber-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/garden-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/barber-800.webp" width="800" height="500" loading="lazy" alt=""><img src="img/posters/cakes-800.webp" width="800" height="500" loading="lazy" alt=""></div>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 data-split>שתי אפשרויות, ומה כלול בכל אחת</h2>
+      <p data-reveal>שתיהן מתחילות באותו מקום: הדגמה שרואים לפני שמחליטים.</p>
+    </div>
+    <div class="pk-pair">
+      <article class="pk" data-reveal data-tilt="3">
+        <h3 data-confirm="pk1-name">אתר בסיסי</h3>
+        <p class="for">לעסק שצריך כתובת ברורה ודרך קלה ליצור קשר.</p>
+        <h4>כלול</h4>
+        <ul class="slat-list">
+          <li data-confirm="pk1-page">עמוד אחד: מי אתם, מה מציעים, איך יוצרים קשר</li>
+          <li>עיצוב שמותאם לטלפון ולמחשב</li>
+          <li>כפתור מייל עם הודעה מוכנה</li>
+          <li>סידור וניסוח הטקסטים לפי הפרטים והתמונות ששלחתם</li>
+          <li>בדיקה בטלפון לפני המסירה</li>
+          <li data-confirm="pk1-round">סבב תיקונים אחד</li>
+        </ul>
+        <details>
+          <summary>מה לא כלול, ומה נחשב תקלה</summary>
+          <p data-confirm="pk1-fault">תקלה במשהו שבנינו מתוקנת בלי תשלום.</p>
+          <p class="small" data-confirm="pk1-small">שינוי בטקסט, בתמונה או בעיצוב אחרי הסבב אינו תקלה. גם תקלה אצל ספק הדומיין או האחסון אינה תקלה שלנו.</p>
+          <h4>לא כלול</h4>
+          <ul class="slat-list dim">
+            <li>חנות, סליקה, אזור אישי או מערכת תורים</li>
+            <li>עיצוב לוגו וצילום</li>
+            <li>פרסום ממומן וקידום בגוגל</li>
+            <li>שפה נוספת</li>
+            <li>מסמכים משפטיים ואישור נגישות רשמי</li>
+            <li>דומיין ואחסון</li>
+            <li>שינויים אחרי המסירה</li>
+          </ul>
+        </details>
+      </article>
+      <article class="pk pk-plus" data-reveal data-tilt="3">
+        <span class="plus-layer" aria-hidden="true">+ חודש</span>
+        <span class="under" aria-hidden="true"></span>
+        <h3 data-confirm="pk2-name">אתר וחודש ליווי</h3>
+        <p class="for">לעסק שרוצה יד נוספת בחודש הראשון.</p>
+        <h4>כלול</h4>
+        <ul class="slat-list">
+          <li class="base-line">הכול כמו באתר הבסיסי</li>
+          <li data-confirm="pk2-checks">בחודש הראשון: שתי בדיקות בטלפון ושינויים קטנים</li>
+          <li data-confirm="pk2-start">החודש מתחיל ביום שהאתר עולה לאוויר</li>
+          <li data-confirm="pk2-renew">בלי חידוש אוטומטי ובלי חיוב נוסף</li>
+        </ul>
+        <details>
+          <summary>מה לא כלול</summary>
+          <h4>לא כלול</h4>
+          <ul class="slat-list dim">
+            <li>כל מה שלא כלול באתר הבסיסי, חוץ מהשינויים הקטנים בחודש הראשון</li>
+            <li>עמודים חדשים, עיצוב מחדש ותחזוקה אחרי החודש</li>
+          </ul>
+        </details>
+      </article>
+    </div>
+    <ul class="claims">
+      <li data-reveal data-confirm="claim-domain">הדומיין רשום על שם העסק שלכם.</li>
+      <li data-reveal data-confirm="claim-files">אחרי התשלום הקבצים, הטקסטים והתמונות שלכם.</li>
+      <li data-reveal data-confirm="claim-fee">אין דמי מנוי חודשיים אלינו.</li>
+    </ul>
+    <div class="pk-close">
+      <p class="price-line" data-reveal="shutter">המחיר? קודם רואים הדגמה. אם אהבתם, קובעים במייל מחיר פשוט והוגן.</p>
+      <p data-reveal data-confirm="domain-line">הדומיין והאחסון נשארים על שם העסק, ומשלמים עליהם ישירות לספק. אומרים לכם מראש מה זה, לפני שמתחילים.</p>
+      <a class="btn btn-line" data-mail href="#contact" data-reveal>לכתוב לנו במייל</a>
+    </div>
+  </div>
+</section>
+<!-- ===== סוף שתי האפשרויות ===== -->
+
+<!-- ===== שאלות נפוצות ===== -->
+<section class="sec faq on-paper" id="faq">
+  <div class="wrap faq-grid">
+    <div class="faq-head">
+      <h2 data-split>שאלות נפוצות</h2>
+      <div class="faq-mark" aria-hidden="true"><b>?</b></div>
+    </div>
+    <div class="faq-list">
+      <details data-reveal>
+        <summary>כמה זמן זה לוקח?</summary>
+        <div class="answer"><p data-confirm="faq-time">תלוי במה שצריך ובמתי מגיעים הפרטים והתמונות. לא מבטיחים מספר ימים מראש. קובעים תאריך בכתב לפני שמתחילים.</p></div>
+      </details>
+      <details data-reveal>
+        <summary>מה צריך לשלוח?</summary>
+        <div class="answer"><p>שם העסק, מה מציעים, באיזה אזור עובדים, איך יוצרים קשר, ותמונות אם יש.</p></div>
+      </details>
+      <details data-reveal>
+        <summary>ואם אין לי תמונות או לוגו?</summary>
+        <div class="answer"><p>אפשר לצלם בטלפון, או להשתמש בתמונות חופשיות לשימוש. את שם העסק אפשר לכתוב בעיצוב נקי במקום לוגו.</p></div>
+      </details>
+      <details data-reveal>
+        <summary>אפשר לשנות אחרי שהאתר באוויר?</summary>
+        <div class="answer"><p data-confirm="faq-change">כן. בחבילה עם חודש ליווי יש שינויים קטנים בחודש הראשון. מעבר לזה, או בחבילה הבסיסית, אומרים מראש מה השינוי דורש, לפני שמתחילים.</p></div>
+      </details>
+      <details data-reveal>
+        <summary>יש לי כבר אתר. אפשר לחדש אותו?</summary>
+        <div class="answer"><p>שלחו לנו את הכתובת, נסתכל ונגיד בכנות אם אפשר לעזור.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+<!-- ===== סוף שאלות נפוצות ===== -->
+
+<!-- ===== יצירת קשר ===== -->
+<section class="sec contact" id="contact">
+  <div class="wrap contact-grid">
+    <div class="contact-text">
+      <h2 data-split>לא אהבת? לא משלם.</h2>
+      <p data-reveal>כתבו לנו איזה עסק יש לכם, ונתחיל בהדגמה.</p>
+      <a class="btn btn-fill" data-mail href="#contact" data-reveal>לכתוב לנו במייל</a>
+      <p class="addr-big" data-reveal><bdi dir="ltr" data-email></bdi></p>
+      <p class="small" data-reveal>אם אפליקציית המייל לא נפתחת, אפשר להעתיק את הכתובת ולכתוב מכל מקום.</p>
+    </div>
+    <!-- decorative: an empty site waiting for a business name -->
+    <div class="blank-site" aria-hidden="true" data-reveal data-tilt="4">
+      <div class="browser-bar"><i></i><i></i><i></i><b></b></div>
+      <div class="blank-body full" data-biz="barber"><span class="blank-photo"></span><span class="blank-name" data-names="המספרה שלכם|בית העוגות שלכם|הגינון שלכם" data-bizs="barber|cakes|garden">המספרה שלכם</span><i class="w1"></i><i class="w2"></i><i class="w3"></i></div>
+    </div>
+  </div>
+</section>
+<!-- ===== סוף יצירת קשר ===== -->
+
+</main>
+
+<!-- ===== תחתית העמוד ===== -->
+<footer class="site-footer sec">
+  <div class="wrap">
+    <p class="wordmark">האתר שלך</p>
+    <p>אתרים לעסקים קטנים</p>
+    <p><a href="accessibility/">נגישות ופרטיות</a></p>
+    <p>ההדגמות בעמוד מציגות עסקים מומצאים.</p>
+    <p class="credits">קרדיט לתמונות: <a href="https://unsplash.com/photos/EW_rqoSdDes" rel="noopener">Nathon Oski</a> (מספרה), <a href="https://unsplash.com/photos/g5bgYkKa8y0" rel="noopener">Unsplash</a> (עוגה), <a href="https://unsplash.com/photos/qM_2NDZFs9g" rel="noopener">Unsplash</a> (גינה), <a href="https://unsplash.com/photos/dz1JMcL5qNA" rel="noopener">Ana Maltez</a> (פרחים)</p>
+  </div>
+</footer>
+<!-- ===== סוף תחתית העמוד ===== -->
+
+<!-- ===== כפתור קבוע בטלפון ===== -->
+<div class="mobile-bar"><a class="btn btn-fill" data-mail href="#contact">לכתוב לנו במייל</a></div>
+<button class="pause" type="button" aria-pressed="false" aria-label="עצירת התנועה בעמוד" data-label-on="הפעלת התנועה בעמוד" data-label-off="עצירת התנועה בעמוד"><i></i></button>
+</body>
+</html>

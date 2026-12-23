@@ -1,0 +1,20 @@
+/* Shared by every demo site: fonts and the top strip. Everything else belongs to the demo itself. */
+@font-face { font-family: "Noto Serif Hebrew"; src: url("../../fonts/noto-serif-hebrew-hebrew.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Assistant"; src: url("../../fonts/assistant-hebrew.woff2") format("woff2"), url("../../fonts/assistant-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 500 1.0625rem/1.6 "Assistant", "Segoe UI", Arial, sans-serif; overflow-x: clip; }
+img { max-width: 100%; display: block; }
+.demo-strip { height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 16px; background: #070C22; color: #F6EEDD; font: 700 .875rem/1 "Assistant", Arial, sans-serif; position: relative; z-index: 50; }
+.demo-strip a { color: inherit; min-height: 36px; display: inline-flex; align-items: center; }
+.demo-strip a:focus-visible { outline: 3px solid #45D4FF; outline-offset: -3px; }
+.embed .demo-strip a { display: none; }
+.demo-note { font-size: .9375rem; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
+@view-transition { navigation: auto; }
+:focus-visible { outline: 3px solid #45D4FF; outline-offset: 3px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-r] { opacity: 0; transform: translateY(28px); transition: opacity .7s cubic-bezier(.2,0,0,1), transform .8s cubic-bezier(.2,0,0,1); transition-delay: var(--dl, 0s); }
+  .js [data-r].in { opacity: 1; transform: none; }
+}

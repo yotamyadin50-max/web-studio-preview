@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="אתר הדגמה למספרה מומצאת.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>קו ישר, מספרה | הדגמה</title>
+<link rel="preload" href="../../fonts/karantina/Karantina-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../shared/demo.css">
+<style>
+@font-face { font-family: "Karantina"; src: url("../../fonts/karantina/Karantina-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+:root { --ink: #14110F; --ink2: #1D1815; --bone: #F5EBDD; --dim: #B9AD9C; --amber: #E9A23B; --hair: rgba(245,235,221,.18); --disp: "Karantina", "Arial Narrow", sans-serif; --ease: cubic-bezier(.2,0,0,1); }
+html { scroll-behavior: smooth; background: var(--ink); }
+body { background: var(--ink); color: var(--bone); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; list-style: none; }
+h2 { font: 700 clamp(3.4rem, 9vw, 6.5rem)/.9 var(--disp); }
+.pad { padding: 72px 22px; max-width: 1160px; margin: auto; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 34px; border: 0; background: var(--amber); color: var(--ink); font: 800 1.125rem/1 "Assistant", sans-serif; cursor: pointer; text-decoration: none; position: relative; overflow: hidden; }
+.btn::after { content: ""; position: absolute; inset: auto 0 0 0; height: 0; background: var(--bone); transition: height .25s var(--ease); z-index: 0; }
+.btn:hover::after { height: 6px; }
+.note { color: var(--amber); font-weight: 700; margin-top: 12px; }
+
+/* opening: a dark shop, three lamps switch on, one line snaps the headline together */
+.hero { position: relative; height: calc(100svh - 36px); min-height: 600px; max-height: 1000px; overflow: hidden; container-type: size; }
+.shot { position: absolute; top: 0; left: 50%; width: max(100cqw, 150.6cqh); aspect-ratio: 1920 / 1275; transform: translateX(-50%); }
+.shot i { position: absolute; inset: 0; background: url("../../img/web/barber.webp") center / cover; }
+.shot .dark { filter: brightness(.2) saturate(.6); }
+.shot .lamp { -webkit-mask: radial-gradient(30% 62% at var(--x) 26%, #000 20%, transparent 75%); mask: radial-gradient(30% 62% at var(--x) 26%, #000 20%, transparent 75%); }
+.shot .all { opacity: .3; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(20,17,15,.75) 62%, var(--ink) 97%); }
+.hero-copy { position: absolute; inset: auto 0 0 0; z-index: 2; padding: 0 22px 36px; max-width: 1160px; margin: auto; }
+.name { font: 700 2rem/1 var(--disp); letter-spacing: .06em; color: var(--amber); }
+.cut { position: relative; isolation: isolate; font: 700 clamp(5.4rem, 25vw, 14rem)/1 var(--disp); white-space: nowrap; width: max-content; max-width: 100%; }
+.cut span { display: block; }
+.cut .a { clip-path: inset(-20% -20% 49.9% -20%); }
+.cut .b { position: absolute; inset: 0; clip-path: inset(49.9% -20% -20% -20%); }
+.cut::after { content: ""; position: absolute; left: -100vw; right: -100vw; top: 94%; height: 3px; z-index: -1; background: var(--amber); box-shadow: 0 0 16px var(--amber); }
+.hero p.lead { font-size: 1.1875rem; max-width: 24em; margin: 6px 0 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .shot .lamp { animation: on .5s steps(1) both; }
+  .shot .l1 { animation-delay: .25s; } .shot .l2 { animation-delay: .5s; } .shot .l3 { animation-delay: .75s; }
+  .shot .all { animation: fade 1.4s 1s both; }
+  @keyframes on { 0% { opacity: 0; } 20% { opacity: 1; } 40% { opacity: .2; } 70%, 100% { opacity: 1; } }
+  @keyframes fade { from { opacity: 0; } }
+  .cut::after { animation: draw .5s .9s var(--ease) both, settle .5s 2s var(--ease) both; }
+  @keyframes settle { from { top: calc(50% - 1.5px); } }
+  .cut .a { animation: snapA .45s 1.45s cubic-bezier(.6,0,.2,1.4) both; }
+  .cut .b { animation: snapB .45s 1.45s cubic-bezier(.6,0,.2,1.4) both; }
+  @keyframes draw { from { transform: scaleX(0); transform-origin: right; } }
+  @keyframes snapA { from { transform: translateX(34px); opacity: .4; } }
+  @keyframes snapB { from { transform: translateX(-34px); opacity: .4; } }
+}
+
+/* services: press a row, the line slides under it and the times come out along it */
+.rows { margin-top: 30px; border-top: 1px solid var(--hair); }
+.row { border-bottom: 1px solid var(--hair); position: relative; }
+.row::after { content: ""; position: absolute; inset: auto 0 -2px 0; height: 3px; background: var(--amber); transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease); }
+.row.open::after { transform: none; }
+.row > button { width: 100%; display: flex; align-items: center; gap: 18px; min-height: 100px; background: none; border: 0; color: inherit; cursor: pointer; text-align: start; padding: 0; }
+.row b { font: 700 clamp(2.4rem, 6vw, 4rem)/1 var(--disp); flex: 1; transition: color .25s, transform .4s var(--ease); }
+.row > button:hover b, .row.open b { color: var(--amber); transform: translateX(-10px); }
+.row small { color: var(--dim); font-size: .9375rem; }
+.row .plus { width: 34px; height: 34px; flex: none; border: 2px solid var(--hair); border-radius: 50%; background: linear-gradient(currentColor, currentColor) center/14px 2px no-repeat, linear-gradient(currentColor, currentColor) center/2px 14px no-repeat; transition: transform .4s var(--ease); }
+.row.open .plus { transform: rotate(135deg); border-color: var(--amber); }
+.slots { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .45s var(--ease), visibility 0s .45s; }
+.row.open .slots { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .45s var(--ease); }
+.slots > div { overflow: hidden; }
+.slots ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 20px; }
+.slots li button { min-height: 48px; min-width: 84px; background: transparent; border: 1px solid var(--hair); color: var(--bone); font: 800 1.0625rem "Assistant", sans-serif; cursor: pointer; opacity: 0; transform: translateX(30px); transition: opacity .3s, transform .4s var(--ease), background .2s, color .2s; transition-delay: calc(var(--k) * 45ms); }
+.row.open .slots li button { opacity: 1; transform: none; }
+.slots li button:hover, .slots li button[aria-pressed="true"] { background: var(--amber); color: var(--ink); border-color: var(--amber); transition-delay: 0s; }
+.ticket { position: relative; margin-top: 26px; background: var(--bone); color: var(--ink); padding: 26px 24px; display: grid; gap: 12px; justify-items: start; max-width: 460px; border-top: 8px solid var(--amber); }
+.ticket h3 { font: 700 2.4rem/1 var(--disp); }
+.ticket svg { width: 90px; height: 44px; fill: none; stroke: var(--ink); stroke-width: 5; stroke-dasharray: 130; }
+.ticket p { font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .ticket { animation: print .6s var(--ease); } .ticket svg { animation: tick .6s .4s var(--ease) both; }
+  @keyframes print { from { clip-path: inset(0 0 100% 0); transform: translateY(-20px); } to { clip-path: inset(0); } } @keyframes tick { from { stroke-dashoffset: 130; } } }
+
+/* the place: four windows into the same room, drifting with the scroll */
+.place { overflow: hidden; padding: 30px 0 60px; }
+.place h2 { padding: 0 22px 26px; max-width: 1160px; margin: auto; }
+.strip { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 0 22px 14px; scrollbar-width: thin; scrollbar-color: var(--amber) transparent; }
+.strip figure { flex: 0 0 min(76vw, 420px); margin: 0; scroll-snap-align: center; }
+.strip .win { height: 430px; overflow: hidden; }
+.strip .win i { display: block; width: 100%; height: 100%; background: url("../../img/web/barber.webp") var(--pos) / var(--zoom) no-repeat; transition: transform 1.2s var(--ease); }
+.strip figure:hover i { transform: scale(1.12); }
+.strip figcaption { border-top: 3px solid var(--amber); padding-top: 8px; font: 700 2rem/1.1 var(--disp); }
+
+/* a visit: the line runs down and lights each step */
+.visit { background: var(--ink2); }
+.line-list { position: relative; margin-top: 36px; padding-inline-start: 44px !important; display: grid; gap: 48px; }
+.line-list::before, .line-list::after { content: ""; position: absolute; inset-inline-start: 9px; top: 6px; bottom: 6px; width: 3px; background: var(--hair); }
+.line-list::after { background: var(--amber); transform-origin: top; transform: scaleY(var(--f, 1)); box-shadow: 0 0 14px var(--amber); }
+.line-list li { position: relative; }
+.line-list li::before { content: ""; position: absolute; inset-inline-start: -44px; top: 8px; width: 15px; height: 15px; z-index: 1; background: var(--ink2); border: 3px solid var(--hair); transform: rotate(45deg); transition: background .3s, border-color .3s; }
+.line-list li.lit::before { background: var(--amber); border-color: var(--amber); }
+.line-list h3 { font: 700 2.5rem/1 var(--disp); margin-bottom: 4px; }
+.line-list p { color: var(--dim); max-width: 26em; }
+
+/* hours: seven bars on one line */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; align-items: end; height: 250px; margin-top: 30px; border-bottom: 3px solid var(--amber); }
+.week button { height: var(--h); min-height: 44px; border: 0; background: rgba(245,235,221,.14); color: var(--bone); cursor: pointer; font: 800 1rem "Assistant", sans-serif; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 8px; transform-origin: bottom; transition: background .25s; }
+.week button:hover { background: rgba(245,235,221,.3); }
+.week button[aria-pressed="true"] { background: var(--amber); color: var(--ink); }
+.week button.shut { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(245,235,221,.14) 6px 8px); }
+.week button.shut[aria-pressed="true"] { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--amber) 6px 8px); color: var(--bone); }
+@media (prefers-reduced-motion: no-preference) { .js .week button { transform: scaleY(0); transition: transform .7s var(--ease) calc(var(--k) * 70ms), background .25s; } .js .week.in button { transform: none; } .js .week[data-r] { opacity: 1; transform: none; } }
+.day-out { font: 700 2.4rem/1.1 var(--disp); margin-top: 16px; }
+
+.end { text-align: center; padding: 90px 22px 110px; position: relative; background: linear-gradient(var(--ink), rgba(20,17,15,.72), var(--ink)), url("../../img/web/barber-s.webp") center 60% / cover; }
+.end h2 { font-size: clamp(4rem, 15vw, 10rem); }
+.end p { margin: 8px auto 24px; max-width: 22em; }
+@media (min-width: 900px) {
+  .pad { padding: 110px 40px; }
+  .hero-copy { padding: 0 40px 56px; }
+  .two { display: grid; grid-template-columns: 1fr 1.7fr; gap: 56px; align-items: start; }
+  .two > h2, .two > div.head { position: sticky; top: 40px; }
+  .two .rows, .two .line-list, .two .week { margin-top: 0; }
+}
+</style>
+<script src="../shared/demo.js"></script>
+</head>
+<body>
+<div class="demo-strip"><span>הדגמה · עסק מומצא</span><a href="../../?d=barber#demos">חזרה לאתר</a></div>
+<main>
+<header class="hero">
+  <div class="shot" role="img" aria-label="מספרה עם שלושה כיסאות ושלוש מנורות דולקות">
+    <i class="dark"></i><i class="all"></i><i class="lamp l1" style="--x:85%"></i><i class="lamp l2" style="--x:51%"></i><i class="lamp l3" style="--x:16%"></i>
+  </div>
+  <div class="hero-copy">
+    <p class="name">קו ישר · מספרה</p>
+    <h1 class="cut" aria-label="תספורת חדה"><span class="a" aria-hidden="true">תספורת חדה</span><span class="b" aria-hidden="true">תספורת חדה</span></h1>
+    <p class="lead">מספרה שכונתית. באים, יושבים, יוצאים מסודרים.</p>
+    <a class="btn" href="#services">לבחירת שעה</a>
+  </div>
+</header>
+
+<section class="pad two" id="services">
+  <div class="head"><h2 data-r>מה עושים<br>לכם היום?</h2></div>
+  <div>
+    <ul class="rows">
+      <li class="row" data-r><button type="button" aria-expanded="false"><b>תספורת</b><small>כחצי שעה</small><span class="plus" aria-hidden="true"></span></button><div class="slots"><div><ul></ul></div></div></li>
+      <li class="row" data-r><button type="button" aria-expanded="false"><b>תספורת וזקן</b><small>כ-45 דקות</small><span class="plus" aria-hidden="true"></span></button><div class="slots"><div><ul></ul></div></div></li>
+      <li class="row" data-r><button type="button" aria-expanded="false"><b>סידור זקן</b><small>כרבע שעה</small><span class="plus" aria-hidden="true"></span></button><div class="slots"><div><ul></ul></div></div></li>
+      <li class="row" data-r><button type="button" aria-expanded="false"><b>תספורת לילדים</b><small>כחצי שעה</small><span class="plus" aria-hidden="true"></span></button><div class="slots"><div><ul></ul></div></div></li>
+    </ul>
+    <div class="ticket" id="ticket" role="status" hidden>
+      <h3 id="t-what"></h3>
+      <svg viewBox="0 0 90 44" aria-hidden="true"><path d="M82 8 40 36 8 20"/></svg>
+      <p>זו הדגמה. לא נקבע תור ולא נשלח דבר.</p>
+    </div>
+  </div>
+</section>
+
+<section class="place">
+  <h2 data-r>המקום</h2>
+  <div class="strip" tabindex="0" aria-label="תמונות מהמספרה">
+    <figure data-r><div class="win"><i style="--pos:52% 8%;--zoom:330%"></i></div><figcaption>אור חם</figcaption></figure>
+    <figure data-r style="--dl:.08s"><div class="win"><i style="--pos:50% 92%;--zoom:310%"></i></div><figcaption>כיסא נוח</figcaption></figure>
+    <figure data-r style="--dl:.16s"><div class="win"><i style="--pos:40% 62%;--zoom:420%"></i></div><figcaption>הכלים על המדף</figcaption></figure>
+    <figure data-r style="--dl:.24s"><div class="win"><i style="--pos:4% 36%;--zoom:300%"></i></div><figcaption>קיר לבנים</figcaption></figure>
+  </div>
+</section>
+
+<section class="visit"><div class="pad two">
+  <div class="head"><h2 data-r>ככה נראה<br>ביקור</h2></div>
+  <ol class="line-list" id="visit">
+    <li><h3>מתיישבים</h3><p>אומרים מה רוצים. אם יש תמונה בטלפון, מראים.</p></li>
+    <li><h3>גוזרים</h3><p>בקצב שלכם. מדברים אם בא לכם, שותקים אם לא.</p></li>
+    <li><h3>מסיימים קו</h3><p>עורף וצדדים בסכין, קו ישר אחד.</p></li>
+    <li><h3>מסתכלים במראה</h3><p>משהו לא יושב? מתקנים לפני שקמים.</p></li>
+  </ol>
+</div></section>
+
+<section class="pad two">
+  <div class="head"><h2 data-r>מתי<br>פתוח</h2></div>
+  <div>
+    <div class="week" data-r role="group" aria-label="שעות לפי יום">
+      <button style="--h:82%;--k:0" data-d="ראשון" data-t="9:00 עד 20:00">א</button>
+      <button style="--h:82%;--k:1" data-d="שני" data-t="9:00 עד 20:00">ב</button>
+      <button style="--h:82%;--k:2" data-d="שלישי" data-t="9:00 עד 20:00">ג</button>
+      <button style="--h:82%;--k:3" data-d="רביעי" data-t="9:00 עד 20:00">ד</button>
+      <button style="--h:96%;--k:4" data-d="חמישי" data-t="9:00 עד 21:00">ה</button>
+      <button style="--h:48%;--k:5" data-d="שישי" data-t="8:00 עד 14:00">ו</button>
+      <button style="--h:22%;--k:6" class="shut" data-d="שבת" data-t="">ש</button>
+    </div>
+    <p class="day-out" id="day-out" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="end">
+  <h2 data-r>נתראה בכיסא</h2>
+  <p data-r>בוחרים שירות ושעה, ופשוט מגיעים.</p>
+  <button class="btn" type="button" data-demo-action="end-msg">לקבוע תור</button>
+  <p class="note" id="end-msg" hidden>זו הדגמה. לא נקבע תור ולא נשלח דבר.</p>
+</section>
+</main>
+<script>
+(function () {
+  var times = ['10:00', '11:30', '13:00', '16:15', '18:00'], ticket = document.getElementById('ticket');
+  var rows = [].slice.call(document.querySelectorAll('.row'));
+  rows.forEach(function (row) {
+    var head = row.querySelector('button'), ul = row.querySelector('ul'), name = row.querySelector('b').textContent;
+    times.forEach(function (t, k) {
+      var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.setProperty('--k', k); b.setAttribute('aria-pressed', 'false'); li.appendChild(b); ul.appendChild(li);
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.slots button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        document.getElementById('t-what').textContent = name + ' · ' + t;
+        ticket.hidden = true; void ticket.offsetWidth; ticket.hidden = false;
+        if (!document.documentElement.classList.contains('embed')) ticket.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+    });
+    head.addEventListener('click', function () {
+      var open = !row.classList.contains('open');
+      rows.forEach(function (r) { r.classList.remove('open'); r.querySelector('button').setAttribute('aria-expanded', 'false'); });
+      row.classList.toggle('open', open); head.setAttribute('aria-expanded', open);
+    });
+  });
+  var days = [].slice.call(document.querySelectorAll('.week button')), out = document.getElementById('day-out');
+  function pick(i) { days.forEach(function (d, k) { d.setAttribute('aria-pressed', k === i); }); var d = days[i];
+    out.innerHTML = 'יום ' + d.dataset.d + ': ' + (d.dataset.t ? '<bdi>' + d.dataset.t + '</bdi>' : 'סגור'); }
+  days.forEach(function (d, i) { d.addEventListener('click', function () { pick(i); }); });
+  pick(new Date().getDay());
+  var list = document.getElementById('visit'), items = list.querySelectorAll('li'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function fill() {
+    var r = list.getBoundingClientRect(), f = calm.matches ? 1 : Math.max(0, Math.min(1, (innerHeight * .72 - r.top) / r.height));
+    list.style.setProperty('--f', f.toFixed(3));
+    items.forEach(function (li) { li.classList.toggle('lit', li.offsetTop <= f * r.height + 4); });
+  }
+  addEventListener('scroll', fill, { passive: true }); addEventListener('resize', fill); fill();
+})();
+</script>
+</body>
+</html>
