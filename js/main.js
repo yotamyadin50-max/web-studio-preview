@@ -82,21 +82,7 @@ function reveals() {
   passed();
 }
 
-/** pointer tilt for [data-tilt] (fine pointers only); children with data-depth move in parallax */
-function tilt() {
-  $$('[data-tilt]').forEach(el => {
-    el.style.setProperty('--tilt', el.dataset.tilt || 4);
-    $$('[data-depth]', el).forEach(c => c.style.setProperty('--d', c.dataset.depth));
-    el.addEventListener('pointermove', e => {
-      if (!fine.matches || calm()) return;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
-    });
-    el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', 0); el.style.setProperty('--my', 0); });
-  });
-}
-
-const SWAP = 400, TURN = 500, HOLD = 3000, AFTER_TAP = 8000; // ms: wipe in the demos section, hero change, hero turn, hero pause after a tap
+const SWAP = 400, HOLD = 3000, AFTER_TAP = 8000; // ms: wipe in the demos section, hero turn, hero pause after a tap
 
 /** loads and decodes a picture ahead of time, so a switch never waits */
 const warm = (src, like) => {
@@ -125,33 +111,38 @@ function wipe(old, next, { duration = SWAP, delay = 0, take, before }) {
   next.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration, delay, fill: 'backwards', easing: 'cubic-bezier(.2, 0, 0, 1)' }).finished.then(end, end);
 }
 
-/** hero: the computer and the phone switch between the three demos (buttons, and by itself every few seconds) */
+/** hero: the computer and the phone switch between the three demos (buttons, and by itself every few seconds). The picture itself changes in stage.js. */
+let stage = null; // the 3D engine, once it has loaded
 function heroSwitch() {
-  const stage = $('.hero-stage'); if (!stage) return;
-  let tall = $('#hero-tall');
-  const cards = $$('.fan-card', stage);
+  const el = $('.hero-stage'); if (!el) return;
   const btns = $$('[data-hero-demo]'), ids = btns.map(b => b.dataset.heroDemo);
-  let cur = 0, timer = 0, turn = 0, seen = true;
-  const preload = () => ids.forEach(id => warm(`img/posters/${id}-390.webp`));
+  let cur = 0, timer = 0, seen = true;
   function show(i) {
     if (i === cur) return; cur = i;
-    const mine = ++turn, stale = () => mine !== turn, id = ids[i], name = $(`.demo[data-demo="${id}"] h3`);
     btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-    // the three sites change places in the fan; the phone wipes to the new one
-    cards.forEach(c => {
-      const pos = (ids.indexOf(c.dataset.demo) - i + ids.length) % ids.length;
-      c.dataset.pos = pos; if (pos) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
-    });
-    const tallNew = { src: `img/posters/${id}-390.webp` };
-    if (name) tallNew.alt = `הדגמה: ${name.textContent}, בטלפון`;
-    ready(tall, tallNew).then(next => { if (!stale()) wipe(tall, next, { duration: TURN, take: el => { tall = el; } }); });
+    dispatchEvent(new CustomEvent('hero:demo', { detail: ids[i] }));
   }
-  const auto = (first = HOLD) => { clearTimeout(timer); timer = setTimeout(() => { if (seen && !calm() && !document.hidden && !root.classList.contains('intro-on')) show((cur + 1) % ids.length); auto(); }, first); };
+  const busy = () => { const v = stage && stage.views.hero; return !v || !v.ready || v.held(); }; // no 3D yet, or a hand on it: wait
+  const auto = (first = HOLD) => { clearTimeout(timer); timer = setTimeout(() => { if (seen && !busy() && !calm() && !document.hidden && !root.classList.contains('intro-on')) show((cur + 1) % ids.length); auto(); }, first); };
   btns.forEach((b, i) => b.addEventListener('click', () => { show(i); auto(AFTER_TAP); })); // a tap answers at once, then holds
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .25 }).observe(stage);
-  if (document.readyState === 'complete') preload(); else addEventListener('load', preload, { once: true });
-  auto();
-  addEventListener('site:live', () => auto(), { once: true }); // the first demo holds a full turn after the intro lands
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .25 }).observe(el);
+  addEventListener('stage:open', () => auto(HOLD + 2200), { once: true }); // the first demo holds a full turn after the computer has opened
+}
+
+/** the 3D engine: one for the intro film and the page. Reduced motion, no WebGL or an error: the still pictures stay. */
+function engine() {
+  if (!$('[data-view]')) return Promise.resolve(null);
+  if (reduce.matches) { root.classList.add('still-3d'); return Promise.resolve(null); }
+  return import('./stage.js').then(m => (stage = m.startStage({ calm }))).catch(e => { console.warn('3d:', e && e.message || e); root.classList.add('still-3d'); return null; });
+}
+/** after the intro (or at once without it): the page's own 3D, and the computer opens */
+async function stage3d(ready) {
+  if (!await ready || stage.isDead()) return;
+  stage.begin(); if (stage.hold) return;
+  const t0 = Date.now(), t = setInterval(() => {
+    const v = stage.views.hero; if (Date.now() - t0 > 20000) clearInterval(t); if (!v || !v.ready) return; clearInterval(t);
+    setTimeout(() => { v.go(); dispatchEvent(new Event('stage:open')); }, 200);
+  }, 50);
 }
 
 /** the pill behind the chosen button of a small switch slides to the new choice */
@@ -204,7 +195,7 @@ function flow() {
   // share = visible part of the picture (or of the screen, when the screen is lower than the picture)
   const io = new IntersectionObserver(es => { const e = es[es.length - 1], h = Math.min(e.boundingClientRect.height, e.rootBounds.height); share = h ? e.intersectionRect.height / h : 0; root.classList.toggle('film-on', share >= .5); look(); },
     { rootMargin: '-60px 0px 0px 0px', threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
-  btns.forEach((b, i) => b.addEventListener('click', () => { clearTimeout(settle); if (!el.classList.contains('is-live')) return; auto = false; begin(i); })); // a click plays that step and stays on it
+  btns.forEach((b, i) => b.addEventListener('click', () => { clearTimeout(settle); if (!el.classList.contains('is-live')) return; auto = false; if (paused) { started = true; stop(); show(i, false); el.classList.add('is-done'); } else begin(i); })); // a click plays that step and stays on it (paused: its finished picture)
   $('.flow-replay', el).addEventListener('click', () => { auto = true; begin(0); btns[0].focus({ preventScroll: true }); });
   function mode() {
     if (reduce.matches) { stop(); scenes.forEach(s => s.classList.remove('go')); el.classList.remove('is-live', 'wait', 'hold', 'is-done'); }
@@ -246,7 +237,7 @@ function demos() {
   function show(i, focus) {
     i = (i + ids.length) % ids.length; if (i === cur) return; cur = i;
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
-    cards.forEach((c, k) => c.classList.toggle('is-active', k === i));
+    cards.forEach((c, k) => c.classList.toggle('is-active', k === i)); ahead();
     if (focus) tabs[i].focus();
     const mine = ++turn, stale = () => mine !== turn;
     // both pictures are decoded first, so the big screen and the small phone change together (the phone 80 ms behind)
@@ -262,15 +253,24 @@ function demos() {
   });
   shapes.forEach(b => b.addEventListener('click', () => {
     shape = b.dataset.shape; shapes.forEach(x => x.setAttribute('aria-pressed', x === b));
-    device.dataset.shape = shape; setPoster();
+    device.dataset.shape = shape; setPoster(); ahead();
   }));
+  // opening a demo: the camera flies into the screen. The link keeps working by itself whenever the flight cannot run.
+  $$('.demo-open').forEach((a, i) => {
+    const get = () => { if (!stage || calm()) return; stage.prepare(shape, ids[i]); if (!$(`link[href="${a.getAttribute('href')}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: a.getAttribute('href') })); };
+    ['pointerenter', 'focus', 'touchstart'].forEach(n => a.addEventListener(n, get, { passive: true }));
+    a.addEventListener('click', e => {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.defaultPrevented || !stage || calm()) return;
+      if (stage.flight({ link: a, shape, id: ids[i], screen, picture: poster })) e.preventDefault();
+    });
+  });
+  const ahead = () => { if (stage && !calm()) stage.prepare(shape, ids[cur]); };
   if ('ResizeObserver' in window) new ResizeObserver(fit).observe(screen); // refits after every size change, also during the transition
   const setShape = v => { shape = v; device.dataset.shape = v; shapes.forEach(x => x.setAttribute('aria-pressed', x.dataset.shape === v)); setPoster(); };
   if (useFrame()) setShape('desk');
   // "back to the site" from a demo (?d=cakes) opens on that demo
   const want = ids.indexOf(new URLSearchParams(location.search).get('d'));
   if (want >= 0 && want !== cur) show(want);
-  $$('.demo-arrows button').forEach(b => b.addEventListener('click', () => show(cur + +b.dataset.step)));
   // the demo takes the mouse wheel only after a click; leaving the device gives the page its scroll back
   tryBtn.addEventListener('click', () => { device.classList.remove('is-locked'); if (frame) { frame.tabIndex = 0; frame.focus(); } });
   device.addEventListener('pointerleave', () => device.classList.add('is-locked'));
@@ -282,7 +282,7 @@ function demos() {
   addEventListener('resize', () => { if (!!frame !== (near && useFrame())) load(); else fit(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { const n = es[0].isIntersecting; if (n !== near) { near = n; if (n) preload(); load(); } }, { rootMargin: '60% 0px' }).observe($('.demo-view'));
   // the picture glides only while the device is really on screen
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => $('.demo-view').classList.toggle('seen', es[0].isIntersecting), { threshold: .4 }).observe($('.demo-view'));
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { $('.demo-view').classList.toggle('seen', es[0].isIntersecting); if (es[0].isIntersecting) ahead(); }, { threshold: .4 }).observe($('.demo-view'));
 }
 
 /** FAQ: only one answer open at a time */
@@ -297,40 +297,10 @@ function faq() {
   }));
 }
 
-/** contact: one finished site after another. The old one stays whole while its name is deleted, then it cross-fades. */
-function contactPlay() {
-  const sec = $('#contact'), name = $('.blank-name'); if (!sec || !name) return;
-  sec.addEventListener('pointermove', e => { if (!fine.matches || calm()) return; const r = sec.getBoundingClientRect(); sec.style.setProperty('--px', (e.clientX - r.left) + 'px'); sec.style.setProperty('--py', (e.clientY - r.top) + 'px'); });
-  const body = name.closest('.blank-body'), words = name.dataset.names.split('|'), bizs = name.dataset.bizs.split('|');
-  let w = 0, n = words[0].length, dir = -1, seen = false;
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(sec);
-  const photos = $$('.blank-photo', body);
-  function change(biz) {
-    body.dataset.biz = biz;
-    photos.forEach(p => { const was = p.classList.contains('on'); p.classList.toggle('prev', was); p.classList.remove('on', 'wipe'); if (p.dataset.b === biz) p.classList.add('on', 'wipe'); });
-  }
-  function tick() {
-    let next = 200;
-    if (seen && !calm() && !document.hidden) {
-      n += dir;
-      if (n <= 0) { w = (w + 1) % words.length; change(bizs[w]); dir = 1; n = 1; }
-      name.textContent = words[w].slice(0, n);
-      next = dir > 0 ? 45 : 25;
-      if (dir > 0 && n >= words[w].length) { dir = -1; next = 2200; }
-    }
-    setTimeout(tick, next);
-  }
-  setTimeout(tick, 2200);
-}
-
-/** once each: the closing frame stands up, and the price sentence darkens word by word */
+/** once: the price sentence darkens word by word */
 function arrivals() {
   if (!('IntersectionObserver' in window)) return;
-  const stand = $('.stand'), line = $('[data-lit]');
-  if (stand) {
-    if (reduce.matches) stand.classList.add('up');
-    else new IntersectionObserver((es, io) => { if (es[0].intersectionRatio >= .25 || es[0].boundingClientRect.bottom < 0) { stand.classList.add('up'); io.disconnect(); } }, { threshold: [0, .25] }).observe(stand);
-  }
+  const line = $('[data-lit]');
   if (line && !reduce.matches) {
     const text = line.textContent.trim(), sr = document.createElement('span');
     sr.className = 'sr'; sr.textContent = text; line.textContent = ''; line.append(sr);
@@ -349,23 +319,35 @@ function pauseButton() {
   b.addEventListener('click', () => {
     paused = !paused; root.classList.toggle('paused', paused);
     b.setAttribute('aria-pressed', paused); b.setAttribute('aria-label', paused ? b.dataset.labelOn : b.dataset.labelOff);
+    if (stage) stage.wake(); // paused: the 3D parts go straight to their final state
+  });
+}
+
+/** accessibility page: a real key press lights the same drawn key for a moment */
+function keyLights() {
+  const keys = $$('.keys kbd'); if (!keys.length) return;
+  addEventListener('keydown', e => {
+    const name = { Escape: 'Esc', ArrowUp: '↑', ArrowDown: '↓' }[e.key] || e.key, k = keys.find(x => x.textContent === name);
+    if (k) { k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 300); }
   });
 }
 
 /** the 3D intro (first visit in a session). The page under it is already complete. */
-async function intro() {
+async function intro(ready) {
   const done = () => {
     root.classList.remove('intro-on'); root.classList.add('opening'); void root.offsetWidth; root.classList.add('live'); setTimeout(() => root.classList.remove('opening'), 900); dispatchEvent(new Event('site:live')); try { sessionStorage.setItem('intro', '1'); } catch (e) { } };
   if (!root.classList.contains('intro-on')) return done();
   if (scrollY > 4) return done();
   try {
-    const mod = await Promise.race([import('./intro.js'), new Promise((_, rej) => setTimeout(() => rej(new Error('intro: slow')), 3500))]);
-    await mod.playIntro({ overlay: $('#intro'), root });
+    const [mod, eng] = await Promise.race([Promise.all([import('./intro.js'), ready]), new Promise((_, rej) => setTimeout(() => rej(new Error('intro: slow')), 3500))]);
+    if (!eng) throw new Error('intro: no WebGL');
+    try { await mod.playIntro({ overlay: $('#intro'), root, ...eng.lend($('#intro')) }); } finally { eng.giveBack(); }
   } catch (e) { console.warn(e && e.message || e); }
   done();
 }
 
 window.__ready = true; // tells the head script that the page code arrived
-mail(); chrome(); reveals(); tilt(); heroSwitch(); faq(); pauseButton(); contactPlay();
-pills(); flow(); demos(); arrivals();
-intro();
+mail(); chrome(); reveals(); heroSwitch(); faq(); pauseButton();
+pills(); flow(); demos(); arrivals(); keyLights();
+const ready3d = engine();
+intro(ready3d).then(() => stage3d(ready3d));

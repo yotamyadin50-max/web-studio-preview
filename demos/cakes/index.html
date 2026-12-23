@@ -98,31 +98,52 @@ legend { font: 500 1.35rem "Noto Serif Hebrew"; padding: 0; margin-bottom: 10px;
 .end { position: relative; text-align: center; color: var(--cream); background: linear-gradient(rgba(44,15,39,.55), rgba(44,15,39,.85)), url("../../img/web/cake-l.webp") 62% 52% / cover fixed; }
 .end .lead { color: var(--blush); margin-inline: auto; }
 .end .btn { margin-top: 24px; background: var(--blush); border-color: var(--blush); color: var(--plum); }
+
+/* ---- polish pass (spec 60) ---- */
+.hero p {text-wrap:balance }
+.lights i {opacity:.26;filter:blur(24px) }
+.frame i::after {background-position:84% 50% }
+@media(min-width:900px) {
+  .frame i::after {background-position:83% 40% }
+  #build .pad {display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:60px;align-items:start }
+  #build h2,#build .lead,.picks {grid-column:1 }
+  .lab {display:contents }
+  .picks {margin-top:36px }
+  .ticket {grid-area:1/2/4/3 }
+}
+.end {background:radial-gradient(560px 62% at 50% 50%,rgba(44,15,39,.6),transparent),linear-gradient(rgba(44,15,39,.5),rgba(44,15,39,.72)),url("../../img/web/cake-l.webp") 50% 22%/cover }
+.end .pad {padding-block:130px }
+dialog h3 {margin-bottom:16px }
+:focus-visible {outline-color:var(--plum) }
+.hero :focus-visible,.how :focus-visible,.end :focus-visible {outline-color:var(--cream) }
+.btn:active,.chips button:active {transform:translateY(2px) }
+.ticket .btn:hover,dialog .btn:hover {background:var(--plum2);color:var(--cream) }
+.chips button:not([aria-pressed="true"]):hover {background:rgba(44,15,39,.1) }
 </style>
 <script src="../shared/demo.js"></script>
 </head>
 <body>
-<div class="demo-strip"><span>הדגמה · עסק מומצא</span><a href="../../?d=cakes#demos">חזרה לאתר</a></div>
+<div class="demo-strip" data-land="box"><span>הדגמה · עסק מומצא</span><a href="../../?d=cakes#demos">חזרה לאתר</a></div>
 <main>
 <header class="hero">
   <div class="lights" aria-hidden="true"><i style="--x:6%;--y:12%;--s:180px;--c:#E79AB0;--d:0s"></i><i style="--x:70%;--y:6%;--s:120px;--c:#A8DDCF;--d:-3s"></i><i style="--x:40%;--y:70%;--s:240px;--c:#7A2E63;--d:-5s"></i><i style="--x:86%;--y:58%;--s:90px;--c:#FFD9A0;--d:-2s"></i></div>
   <div class="copy">
-    <p class="brand" style="--k:0">בית העוגות</p>
-    <h1 style="--k:1">עוגה שלא<em>שוכחים</em></h1>
-    <p style="--k:2">עוגות בהזמנה אישית. מספרים לנו על השמחה, ואנחנו אופים.</p>
-    <a class="btn" href="#build" style="--k:3">להרכיב עוגה</a>
+    <p class="brand" data-land style="--k:0">בית העוגות</p>
+    <h1 data-land style="--k:1">עוגה שלא<em>שוכחים</em></h1>
+    <p class="sub" data-land style="--k:2">עוגות בהזמנה אישית. מספרים לנו על השמחה, ואנחנו אופים.</p>
+    <a class="btn" data-land href="#build" style="--k:3">להרכיב עוגה</a>
   </div>
-  <div class="frame" role="img" aria-label="עוגה בציפוי תכלת עם קצפת ורודה וסוכריות צבעוניות"><i></i></div>
+  <div class="frame" data-land="box" role="img" aria-label="עוגה בציפוי תכלת עם קצפת ורודה וסוכריות צבעוניות"><i></i></div>
 </header>
 
 <section class="show"><div class="pad">
   <h2 data-r>מקרוב</h2>
   <p class="lead" data-r>לוחצים על תמונה ומציצים בפרטים.</p>
   <div class="grid">
-    <button type="button" class="card" data-r style="--pos:62% 50%;--zoom:170%"><i></i><span>העוגה</span></button>
-    <button type="button" class="card" data-r style="--pos:62% 17%;--zoom:330%;--dl:.08s"><i></i><span>הקצפת</span></button>
-    <button type="button" class="card" data-r style="--pos:58% 62%;--zoom:360%;--dl:.16s"><i></i><span>הסוכריות</span></button>
-    <button type="button" class="card" data-r style="--pos:64% 92%;--zoom:250%;--dl:.24s"><i></i><span>המעמד</span></button>
+    <button type="button" class="card" data-r style="--pos:80% 50%;--zoom:170%"><i></i><span>העוגה</span></button>
+    <button type="button" class="card" data-r style="--pos:68% 17%;--zoom:330%;--dl:.08s"><i></i><span>הקצפת</span></button>
+    <button type="button" class="card" data-r style="--pos:66% 62%;--zoom:520%;--dl:.16s"><i></i><span>הסוכריות</span></button>
+    <button type="button" class="card" data-r style="--pos:71% 100%;--zoom:250%;--dl:.24s"><i></i><span>המעמד</span></button>
   </div>
 </div></section>
 
@@ -158,6 +179,7 @@ legend { font: 500 1.35rem "Noto Serif Hebrew"; padding: 0; margin-bottom: 10px;
   <a class="btn" data-r href="#build">להתחיל להרכיב</a>
 </div></section>
 </main>
+<footer class="demo-foot"><span>הדגמה · עסק מומצא</span><nav aria-label="הדגמות"><a href="../barber/">מספרה</a><a href="../garden/">גינון</a><a href="../../?d=cakes#demos">חזרה לאתר</a></nav></footer>
 
 <dialog id="big" aria-labelledby="big-h"><div id="big-art"></div><h3 id="big-h"></h3><form method="dialog"><button class="btn">סגירה</button></form></dialog>
 <script>

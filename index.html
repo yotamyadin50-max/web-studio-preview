@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/site.css">
 <script src="config.js"></script>
 <script>
+['pageswap', 'pagereveal'].forEach(function (n) { addEventListener(n, function (e) { var v = e.viewTransition; if (v) { v.ready.catch(function () { }); v.finished.catch(function () { }); } }); }); // the browser may skip the page fade (window size changed): no error for that
 // first paint decisions (kept tiny): JS is on; draft tags; should the 3D intro play?
 (function (d, s) { var c = d.classList; c.add('js'); if (s.draft && s.tags) c.add('draft'); if (/PLACEHOLDER/.test(s.email)) c.add('no-mail');
   setTimeout(function () { if (!window.__ready) c.remove('js'); }, 4000);
@@ -30,9 +31,7 @@
 <a class="skip" href="#main">דילוג לתוכן</a>
 
 <!-- 3D intro overlay (decorative, about 4 seconds, plays through; Escape closes it) -->
-<div class="intro" id="intro" aria-hidden="true">
-  <canvas></canvas>
-</div>
+<div class="intro" id="intro" aria-hidden="true"></div>
 
 <div class="progress" aria-hidden="true"></div>
 
@@ -58,40 +57,26 @@
       <h1><span data-intro="text">לא אהבת?</span> <span data-intro="text">לא משלם.</span></h1>
       <p class="support" data-intro="lines">אנחנו בונים אתרים לעסקים קטנים. קודם בונים לכם הדגמה אמיתית, ורק אם אהבתם ממשיכים.</p>
       <a class="btn btn-fill" data-mail href="#contact" data-intro="btn">לכתוב לנו במייל</a>
-      <p class="addr small" data-intro="lines">או לכתוב ישירות ל-<bdi dir="ltr" data-email></bdi></p>
-      <p class="copy-row"><button type="button" class="copy-mail" data-copy>העתקת כתובת המייל</button><span role="status"></span></p>
+      <div class="mail-alt">
+        <p class="addr small" data-intro="lines">או לכתוב ישירות ל-<bdi dir="ltr" data-email></bdi></p>
+        <p class="copy-row"><button type="button" class="copy-mail" data-copy>העתקת כתובת המייל</button><span role="status"></span></p>
+      </div>
     </div>
-    <!-- the live composition: a computer and a phone showing one of the demo sites -->
-    <div class="hero-stage" data-tilt="5">
+    <!-- a real 3D computer and phone (js/stage.js). The pictures inside are what shows before it, or without it. -->
+    <div class="hero-stage">
       <div class="glow" aria-hidden="true"></div>
-      <div class="fan">
-        <div class="fan-card" data-demo="barber" data-pos="0">
-          <div class="browser" data-depth="20" data-intro="box">
-            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
-            <div class="browser-screen" data-intro="frame"><img id="hero-wide" src="img/posters/barber-1280.webp" srcset="img/posters/barber-800.webp 800w, img/posters/barber-1280.webp 1280w" sizes="(min-width: 1024px) 48vw, 94vw" width="1280" height="800" alt="הדגמה של אתר למספרה מומצאת: המסך הראשון במחשב"></div>
-          </div>
-        </div>
-        <div class="fan-card" data-demo="cakes" data-pos="1" aria-hidden="true">
-          <div class="browser" data-depth="20">
-            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
-            <div class="browser-screen"><img src="img/posters/cakes-1280.webp" srcset="img/posters/cakes-800.webp 800w, img/posters/cakes-1280.webp 1280w" sizes="(min-width: 1024px) 48vw, 94vw" width="1280" height="800" alt="הדגמה של אתר לעוגות מומצא: המסך הראשון במחשב"></div>
-          </div>
-        </div>
-        <div class="fan-card" data-demo="garden" data-pos="2" aria-hidden="true">
-          <div class="browser" data-depth="20">
-            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
-            <div class="browser-screen"><img src="img/posters/garden-1280.webp" srcset="img/posters/garden-800.webp 800w, img/posters/garden-1280.webp 1280w" sizes="(min-width: 1024px) 48vw, 94vw" width="1280" height="800" alt="הדגמה של אתר לגינון מומצא: המסך הראשון במחשב"></div>
-          </div>
-        </div>
+      <div class="view3d hero3d" data-view="hero" data-intro="shot">
+        <picture class="still"><source media="(min-width: 1024px)" srcset="img/3d/hero-1440.webp"><img loading="lazy" src="img/3d/hero-390.webp" width="780" height="520" alt="מחשב נייד פתוח וטלפון, ועל המסכים הדגמה של אתר למספרה מומצאת"></picture>
+        <picture class="still shut" aria-hidden="true"><source media="(min-width: 1024px)" srcset="img/3d/hero-shut-1440.webp"><img src="img/3d/hero-shut-390.webp" width="780" height="520" alt=""></picture>
       </div>
-      <div class="phone" data-depth="60" data-intro="box">
-        <div class="phone-screen" data-intro="frame"><img id="hero-tall" class="page-scroll" src="img/posters/barber-390.webp" width="390" height="1560" alt="הדגמה של אתר למספרה מומצאת: המסך הראשון בטלפון"></div>
-      </div>
-      <span class="tag chip" data-depth="90" data-intro="box"><span data-intro="text">הדגמה</span></span>
+      <p class="turn-hint small" aria-hidden="true">אפשר לסובב</p>
+      <div class="hero-row">
+      <span class="tag chip" data-intro="box"><span data-intro="text">הדגמה</span></span>
       <div class="hero-switch" role="group" aria-label="החלפת ההדגמה שמוצגת">
         <button type="button" data-hero-demo="barber" aria-pressed="true">מספרה</button>
         <button type="button" data-hero-demo="cakes" aria-pressed="false">עוגות</button>
         <button type="button" data-hero-demo="garden" aria-pressed="false">גינון</button>
+      </div>
       </div>
     </div>
   </div>
@@ -117,7 +102,6 @@
           <p>אהבתם? ממשיכים. לא אהבתם? אומרים תודה ולא משלמים. בלי לחץ ובלי התחייבות.</p>
         </li>
       </ol>
-      <button type="button" class="flow-replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v5h5M5.6 10A7.5 7.5 0 1 1 4.5 14"/></svg>לראות שוב מההתחלה</button>
     </div>
     <!-- three pictures in the same place, same window size (decorative: the words are in the list) -->
     <div class="flow-stage" aria-hidden="true">
@@ -127,6 +111,7 @@
           <div class="mail-row"><b>נושא</b><span>רוצה לראות דוגמה לאתר לעסק שלי</span></div>
           <p class="ln l1">שלום, יש לי עסק לעוגות.</p>
           <p class="ln l2">הכי חשוב: תמונות וטעמים.</p>
+          <span class="pics"><i></i><i></i><i></i></span>
           <span class="send"><span>שליחה</span><span>נשלח</span></span>
           <svg class="fly" viewBox="0 0 48 48"><path d="M44 6 4 22l14 5 3 15 8-10 10 6z"/><path class="fold" d="M44 6 18 27"/></svg>
         </div>
@@ -152,6 +137,7 @@
         </div>
       </div>
     </div>
+    <button type="button" class="flow-replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v5h5M5.6 10A7.5 7.5 0 1 1 4.5 14"/></svg>לראות שוב מההתחלה</button>
     <p class="flow-note" data-confirm="demo-stays">ההדגמה נבנית מהפרטים והתמונות ששלחתם, והיא נשארת אצלנו. לא משתמשים בה בלי אישור.</p>
   </div>
 </section>
@@ -207,10 +193,6 @@
           </article>
         </div>
         <div class="demo-controls">
-        <div class="demo-arrows">
-          <button type="button" data-step="-1" aria-label="להדגמה הקודמת">→</button>
-          <button type="button" data-step="1" aria-label="להדגמה הבאה">←</button>
-        </div>
         <div class="demo-tools" role="group" aria-label="גודל המסך">
           <button type="button" data-shape="phone" aria-pressed="true">טלפון</button>
           <button type="button" data-shape="desk" aria-pressed="false">מחשב</button>
@@ -221,6 +203,24 @@
   </div>
 </section>
 <!-- ===== סוף הדגמות ===== -->
+
+<!-- ===== שכבות ===== -->
+<section class="sec layers" id="layers">
+  <div class="wrap layers-grid">
+    <div class="layers-text">
+      <h2 data-split>אתר אחד, חמש שכבות</h2>
+      <p data-reveal>גוררים הצידה ורואים ממה בנוי מסך אחד באתר.</p>
+      <button type="button" class="btn btn-cream layers-btn" aria-pressed="false" data-open="לפתוח לשכבות" data-close="לסגור לאתר אחד">לפתוח לשכבות</button>
+    </div>
+    <div class="layers-stage">
+      <div class="view3d layers3d" data-view="layers">
+        <picture class="still"><source media="(min-width: 1024px)" srcset="img/3d/layers-1440.webp"><img src="img/3d/layers-390.webp" width="780" height="780" loading="lazy" alt=""></picture>
+      </div>
+      <ul class="layer-names"><li>הרקע</li><li>התמונה</li><li>הכותרת</li><li>הטקסט</li><li>הכפתור</li></ul>
+    </div>
+  </div>
+</section>
+<!-- ===== סוף שכבות ===== -->
 
 <!-- ===== החבילה ===== -->
 <section class="sec packages on-paper" id="packages">
@@ -282,10 +282,10 @@
   <div class="wrap faq-grid">
     <div class="faq-head">
       <h2 data-split>שאלות נפוצות</h2>
-      <div class="faq-mark" aria-hidden="true"><b>?</b></div>
+      <div class="faq-mark" aria-hidden="true"><b>1</b></div>
     </div>
     <div class="faq-list">
-      <details data-reveal>
+      <details data-reveal open>
         <summary>כמה זמן זה לוקח?</summary>
         <div class="answer"><p data-confirm="faq-time">תלוי במה שצריך ובמתי מגיעים הפרטים והתמונות. לא מבטיחים מספר ימים מראש. קובעים תאריך בכתב לפני שמתחילים.</p></div>
       </details>
@@ -313,20 +313,17 @@
 <!-- ===== יצירת קשר ===== -->
 <section class="sec contact" id="contact">
   <div class="wrap contact-grid">
+    <!-- the promise as golden 3D letters (the h2 under it is the same sentence for screen readers, and shows without JS) -->
+    <div class="view3d gold3d" data-view="gold" aria-hidden="true">
+      <picture class="still"><source media="(min-width: 1024px)" srcset="img/3d/gold-1440.webp"><img src="img/3d/gold-390.webp" width="780" height="439" loading="lazy" alt=""></picture>
+    </div>
     <div class="contact-text">
-      <h2 data-split>לא אהבת? לא משלם.</h2>
+      <h2>לא אהבת? לא משלם.</h2>
       <p data-reveal>כתבו לנו איזה עסק יש לכם, ונתחיל בהדגמה.</p>
       <a class="btn btn-fill" data-mail href="#contact" data-reveal>לכתוב לנו במייל</a>
       <p class="addr-big" data-reveal><bdi dir="ltr" data-email></bdi></p>
       <p class="copy-row"><button type="button" class="copy-mail" data-copy>העתקת כתובת המייל</button><span role="status"></span></p>
       <p class="small" data-reveal>אם אפליקציית המייל לא נפתחת, אפשר להעתיק את הכתובת ולכתוב מכל מקום.</p>
-    </div>
-    <!-- decorative: an empty site waiting for a business name -->
-    <div class="stand">
-    <div class="blank-site" aria-hidden="true">
-      <div class="browser-bar"><i></i><i></i><i></i><b></b></div>
-      <div class="blank-body" data-biz="barber"><span class="blank-photo on" data-b="barber"></span><span class="blank-photo" data-b="cakes"></span><span class="blank-photo" data-b="garden"></span><div class="blank-panel"><span class="blank-name" data-names="המספרה שלכם|בית העוגות שלכם|הגינון שלכם" data-bizs="barber|cakes|garden">המספרה שלכם</span><i class="w1"></i><i class="w2"></i><i class="w3"></i></div></div>
-    </div>
     </div>
   </div>
 </section>
@@ -336,12 +333,13 @@
 
 <!-- ===== תחתית העמוד ===== -->
 <footer class="site-footer sec">
-  <div class="wrap">
-    <p class="wordmark">האתר שלך</p>
-    <p>אתרים לעסקים קטנים</p>
-    <p><a href="accessibility/">נגישות ופרטיות</a></p>
+  <div class="wrap foot">
+    <div class="foot-name"><p class="wordmark">האתר שלך</p><p>אתרים לעסקים קטנים</p></div>
+    <nav class="foot-nav" aria-label="ניווט תחתון"><a href="#how">איך זה עובד</a><a href="#demos">הדגמות</a><a href="#packages">מחיר</a><a href="#faq">שאלות</a><a href="accessibility/">נגישות ופרטיות</a></nav>
+    <div class="foot-legal">
     <p>ההדגמות בעמוד מציגות עסקים מומצאים.</p>
     <p class="credits">קרדיט לתמונות: <a href="https://unsplash.com/photos/EW_rqoSdDes" rel="noopener">Nathon Oski</a> (מספרה), <a href="https://unsplash.com/photos/g5bgYkKa8y0" rel="noopener">Unsplash</a> (עוגה), <a href="https://unsplash.com/photos/qM_2NDZFs9g" rel="noopener">Unsplash</a> (גינה), <a href="https://unsplash.com/photos/dz1JMcL5qNA" rel="noopener">Ana Maltez</a> (פרחים)</p>
+    </div>
   </div>
 </footer>
 <!-- ===== סוף תחתית העמוד ===== -->

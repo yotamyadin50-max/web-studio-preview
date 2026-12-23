@@ -96,19 +96,47 @@ main { overflow: clip; }
 .visit .btn { background: var(--gold); color: var(--teal); }
 .visit .btn::after { background: var(--teal); }
 .note { margin-top: 16px; font-weight: 700; }
+
+/* ---- polish pass (spec 60) ---- */
+.ba .places {margin-top:24px }
+.ba .yard {margin-top:20px;aspect-ratio:16/10 }
+.ba .about {min-height:0 }
+.yard .pic {background-position:center bottom }
+@media(max-width:699px) {
+  .ba .yard {width:auto;margin-inline:-22px;border-radius:0 }
+}
+@media(min-width:900px) {
+  .ba .yard {aspect-ratio:16/9 }
+  .year {padding-bottom:84px }
+  .seasons {max-width:1160px;margin-inline:auto;padding-inline:22px }
+  .season {height:auto;min-height:0;aspect-ratio:960/630;width:760px;margin-inline-start:auto;border-radius:18px }
+  .card-season {right:22px;bottom:48px }
+}
+.season i:nth-child(4) {background:url("../../img/web/garden-l.webp") 74% 0/260%;filter:saturate(.2) }
+.todo li:last-child {border:0 }
+.stones p,.lead {text-wrap:pretty }
+@media(min-width:700px) {
+  .stones {grid-template-columns:repeat(3,1fr) }
+}
+:focus-visible {outline-color:var(--teal) }
+.ba :focus-visible,.visit :focus-visible {outline-color:var(--gold) }
+.visit .btn:focus-visible {outline-color:var(--cream) }
+.btn:active {transform:translateY(2px) }
+.places button:not([aria-pressed="true"]):hover,.days button:not([aria-pressed="true"]):hover {background:rgba(246,241,228,.16) }
+.tabs button:not([aria-selected="true"]):hover {background:rgba(18,59,69,.1) }
 </style>
 <script src="../shared/demo.js"></script>
 </head>
 <body>
-<div class="demo-strip"><span>הדגמה · עסק מומצא</span><a href="../../?d=garden#demos">חזרה לאתר</a></div>
+<div class="demo-strip" data-land="box"><span>הדגמה · עסק מומצא</span><a href="../../?d=garden#demos">חזרה לאתר</a></div>
 <main>
 <header class="pad hero">
   <div>
-    <h1>גינה שכיף<br><em>לצאת</em> אליה</h1>
-    <p class="lead">ירוק עד. תכנון, שתילה ותחזוקה של גינות פרטיות וחצרות.</p>
-    <a class="btn" href="#visit">לתאם ביקור בגינה</a>
+    <h1 data-land>גינה שכיף<br><em>לצאת</em> אליה</h1>
+    <p class="lead" data-land>ירוק עד. תכנון, שתילה ותחזוקה של גינות פרטיות וחצרות.</p>
+    <a class="btn" data-land href="#visit">לתאם ביקור בגינה</a>
   </div>
-  <div class="arch" role="img" aria-label="חצר עם דק עץ, כיסאות ועצים בצבעי סתיו">
+  <div class="arch" data-land="box" role="img" aria-label="חצר עם דק עץ, כיסאות ועצים בצבעי סתיו">
     <div class="photo"><i></i></div>
   </div>
 </header>
@@ -116,10 +144,10 @@ main { overflow: clip; }
 <section class="ba"><div class="pad">
   <h2 data-r>מסתכלים <em>מקרוב</em></h2>
   <p class="lead" data-r>בוחרים מקום בחצר ורואים במה מטפלים שם.</p>
+  <div class="places" role="group" aria-label="מקומות בחצר"></div>
   <div class="yard" id="yard" data-r>
     <div class="pic" role="img" aria-label="חצר עם דק עץ, נדנדה, כיסאות, עציצים ועצים בצבעי סתיו"></div>
   </div>
-  <div class="places" role="group" aria-label="מקומות בחצר"></div>
   <p class="about" aria-live="polite"></p>
 </div></section>
 
@@ -150,15 +178,16 @@ main { overflow: clip; }
   <p class="note" id="v-msg" hidden>זו הדגמה. לא נקבע ביקור ולא נשלח דבר.</p>
 </div></section>
 </main>
+<footer class="demo-foot"><span>הדגמה · עסק מומצא</span><nav aria-label="הדגמות"><a href="../barber/">מספרה</a><a href="../cakes/">עוגות</a><a href="../../?d=garden#demos">חזרה לאתר</a></nav></footer>
 <script>
 (function () {
   /* look around the yard */
   var P = [
     { n: 'כל החצר', z: 1, x: 50, y: 50, t: 'תכנון אחד לכל החצר: איפה יושבים, איפה צל ומה שותלים.' },
-    { n: 'פינת הישיבה', z: 2.1, x: 30, y: 64, t: 'דק, ריהוט וצמחייה מסביב. מתכננים כך שיהיה נוח לשבת.' },
-    { n: 'העצים', z: 2.2, x: 22, y: 8, t: 'גיזום בזמן הנכון שומר על עץ בריא ועל צל איפה שצריך.' },
-    { n: 'עציצים ופרחים', z: 2.6, x: 14, y: 88, t: 'שתילה עונתית באדניות ובעציצים, והשקיה שמתאימה להם.' },
-    { n: 'שיחים וגבולות', z: 2.1, x: 90, y: 66, t: 'גדר חיה ושיחים שמפרידים מהשכנים ונשארים מסודרים.' }
+    { n: 'פינת הישיבה', z: 1.9, x: 30, y: 57, t: 'דק, ריהוט וצמחייה מסביב. מתכננים כך שיהיה נוח לשבת.' },
+    { n: 'העצים', z: 1.9, x: 32, y: 8, t: 'גיזום בזמן הנכון שומר על עץ בריא ועל צל איפה שצריך.' },
+    { n: 'עציצים ופרחים', z: 2, x: 14, y: 86, t: 'שתילה עונתית באדניות ובעציצים, והשקיה שמתאימה להם.' },
+    { n: 'שיחים וגבולות', z: 1.9, x: 90, y: 59, t: 'גדר חיה ושיחים שמפרידים מהשכנים ונשארים מסודרים.' }
   ];
   var yard = document.getElementById('yard'), places = document.querySelector('.places'), about = document.querySelector('.about'), pb = [];
   function go(i) {

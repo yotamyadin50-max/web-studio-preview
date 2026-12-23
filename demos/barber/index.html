@@ -24,7 +24,8 @@ h2 { font: 700 clamp(3.4rem, 9vw, 6.5rem)/.9 var(--disp); }
 
 /* opening: a dark shop, three lamps switch on, one line snaps the headline together */
 .hero { position: relative; height: calc(100svh - 36px); min-height: 600px; max-height: 1000px; overflow: hidden; container-type: size; }
-.shot { position: absolute; top: 0; left: 50%; width: max(100cqw, 150.6cqh); aspect-ratio: 1920 / 1275; transform: translateX(-50%); }
+/* centred without a transform: the landing animation (shared/demo.js) uses it */
+.shot { position: absolute; top: 0; left: calc(50cqw - max(100cqw, 150.6cqh) / 2); width: max(100cqw, 150.6cqh); aspect-ratio: 1920 / 1275; }
 .shot i { position: absolute; inset: 0; background: url("../../img/web/barber.webp") center / cover; }
 .shot .dark { filter: brightness(.2) saturate(.6); }
 .shot .lamp { -webkit-mask: radial-gradient(30% 62% at var(--x) 26%, #000 20%, transparent 75%); mask: radial-gradient(30% 62% at var(--x) 26%, #000 20%, transparent 75%); }
@@ -134,21 +135,47 @@ h2 { font: 700 clamp(3.4rem, 9vw, 6.5rem)/.9 var(--disp); }
   .two > h2, .two > div.head { position: sticky; top: 40px; }
   .two .rows, .two .line-list, .two .week { margin-top: 0; }
 }
+
+/* ---- polish pass (spec 60) ---- */
+.visit {background:var(--bone);color:var(--ink) }
+.visit .line-list p {color:#4A4038 }
+.line-list li::before {background:var(--bone);border-color:#B7A88F }
+.line-list::before {background:#D3C5AE }
+.line-list li.lit::before {background:#B8720F;border-color:#B8720F }
+.line-list::after {background:#B8720F;box-shadow:none }
+.end {padding-block:130px 140px;background:radial-gradient(420px 34% at 50% 54%,rgba(20,17,15,.62),transparent),linear-gradient(var(--ink),rgba(20,17,15,.42) 45%,rgba(20,17,15,.6)),url("../../img/web/barber.webp") center 42%/cover }
+@media(min-width:900px) {
+  .place h2 {padding-inline:40px }
+  .strip {display:grid;grid-template-columns:repeat(4,1fr);max-width:1160px;margin:auto;padding:0 40px;overflow:visible }
+  .visit .two {display:block }
+  .visit .two .head {position:static }
+  .visit h2 br {display:none }
+  .visit .line-list {grid-template-columns:repeat(4,1fr);gap:32px;margin-top:56px;padding:44px 0 0!important }
+  .line-list::before,.line-list::after {inset:7px 0 auto 0;width:auto;height:3px }
+  .line-list::after {transform-origin:right;transform:scaleX(var(--f,1)) }
+  .line-list li::before {inset-inline-start:0;top:-44px }
+}
+:focus-visible {outline-color:var(--bone) }
+.visit :focus-visible {outline-color:var(--ink) }
+.btn:active {transform:translateY(2px) }
+@media(hover:none) {
+  .row:not(.open)>button:hover b {color:inherit;transform:none }
+}
 </style>
 <script src="../shared/demo.js"></script>
 </head>
 <body>
-<div class="demo-strip"><span>הדגמה · עסק מומצא</span><a href="../../?d=barber#demos">חזרה לאתר</a></div>
+<div class="demo-strip" data-land="box"><span>הדגמה · עסק מומצא</span><a href="../../?d=barber#demos">חזרה לאתר</a></div>
 <main>
 <header class="hero">
-  <div class="shot" role="img" aria-label="מספרה עם שלושה כיסאות ושלוש מנורות דולקות">
+  <div class="shot" data-land="box" role="img" aria-label="מספרה עם שלושה כיסאות ושלוש מנורות דולקות">
     <i class="dark"></i><i class="all"></i><i class="lamp l1" style="--x:85%"></i><i class="lamp l2" style="--x:51%"></i><i class="lamp l3" style="--x:16%"></i>
   </div>
   <div class="hero-copy">
-    <p class="name">קו ישר · מספרה</p>
-    <h1 class="cut" aria-label="תספורת חדה"><span class="a" aria-hidden="true">תספורת חדה</span><span class="b" aria-hidden="true">תספורת חדה</span></h1>
-    <p class="lead">מספרה שכונתית. באים, יושבים, יוצאים מסודרים.</p>
-    <a class="btn" href="#services">לבחירת שעה</a>
+    <p class="name" data-land>קו ישר · מספרה</p>
+    <h1 class="cut" data-land aria-label="תספורת חדה"><span class="a" aria-hidden="true">תספורת חדה</span><span class="b" aria-hidden="true">תספורת חדה</span></h1>
+    <p class="lead" data-land>מספרה שכונתית. באים, יושבים, יוצאים מסודרים.</p>
+    <a class="btn" data-land href="#services">לבחירת שעה</a>
   </div>
 </header>
 
@@ -167,7 +194,7 @@ h2 { font: 700 clamp(3.4rem, 9vw, 6.5rem)/.9 var(--disp); }
       <p>זו הדגמה. לא נקבע תור ולא נשלח דבר.</p>
     </div>
   </div>
-  <div class="svc-photo" aria-hidden="true"><i class="on" style="--pos:52% 8%;--zoom:330%"></i><i style="--pos:50% 92%;--zoom:310%"></i><i style="--pos:40% 62%;--zoom:420%"></i><i style="--pos:4% 36%;--zoom:300%"></i></div>
+  <div class="svc-photo" aria-hidden="true"><i class="on" style="--pos:50% 92%;--zoom:310%"></i><i style="--pos:52% 8%;--zoom:330%"></i><i style="--pos:40% 62%;--zoom:420%"></i><i style="--pos:4% 36%;--zoom:300%"></i></div>
 </section>
 
 <section class="place">
@@ -181,7 +208,7 @@ h2 { font: 700 clamp(3.4rem, 9vw, 6.5rem)/.9 var(--disp); }
 </section>
 
 <section class="visit"><div class="pad two">
-  <div class="head"><h2 data-r>ככה נראה<br>ביקור</h2></div>
+  <div class="head"><h2 data-r>ככה נראה <br>ביקור</h2></div>
   <ol class="line-list" id="visit">
     <li><h3>מתיישבים</h3><p>אומרים מה רוצים. אם יש תמונה בטלפון, מראים.</p></li>
     <li><h3>גוזרים</h3><p>בקצב שלכם. מדברים אם בא לכם, שותקים אם לא.</p></li>
@@ -213,6 +240,7 @@ h2 { font: 700 clamp(3.4rem, 9vw, 6.5rem)/.9 var(--disp); }
   <p class="note" id="end-msg" hidden>זו הדגמה. לא נקבע תור ולא נשלח דבר.</p>
 </section>
 </main>
+<footer class="demo-foot"><span>הדגמה · עסק מומצא</span><nav aria-label="הדגמות"><a href="../cakes/">עוגות</a><a href="../garden/">גינון</a><a href="../../?d=barber#demos">חזרה לאתר</a></nav></footer>
 <script>
 (function () {
   var times = ['10:00', '11:30', '13:00', '16:15', '18:00'], ticket = document.getElementById('ticket');
@@ -251,8 +279,9 @@ h2 { font: 700 clamp(3.4rem, 9vw, 6.5rem)/.9 var(--disp); }
   var list = document.getElementById('visit'), items = list.querySelectorAll('li'), calm = matchMedia('(prefers-reduced-motion: reduce)');
   function fill() {
     var r = list.getBoundingClientRect(), f = calm.matches ? 1 : Math.max(0, Math.min(1, (innerHeight * .72 - r.top) / r.height));
+    var across = items[1].offsetTop === items[0].offsetTop; // wide screens: one horizontal line
     list.style.setProperty('--f', f.toFixed(3));
-    items.forEach(function (li) { li.classList.toggle('lit', li.offsetTop <= f * r.height + 4); });
+    items.forEach(function (li, i) { li.classList.toggle('lit', f >= (across ? (i + .1) / items.length : (li.offsetTop + 8) / r.height)); });
   }
   addEventListener('scroll', fill, { passive: true }); addEventListener('resize', fill); fill();
 })();

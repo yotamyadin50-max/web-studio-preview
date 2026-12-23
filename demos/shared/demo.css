@@ -1,10 +1,13 @@
 /* Shared by every demo site: fonts and the top strip. Everything else belongs to the demo itself. */
-@font-face { font-family: "Noto Serif Hebrew"; src: url("../../fonts/noto-serif-hebrew-hebrew.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Assistant"; src: url("../../fonts/assistant-hebrew.woff2") format("woff2"), url("../../fonts/assistant-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face{font-family:"Noto Serif Hebrew";src:url("../../fonts/noto-serif-hebrew-hebrew.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Noto Serif Hebrew";src:url("../../fonts/noto-serif-hebrew-latin.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F,U+2212}
+@font-face{font-family:"Assistant";src:url("../../fonts/assistant-hebrew.woff2") format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";src:url("../../fonts/assistant-latin.woff2") format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F,U+2212}
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 500 1.0625rem/1.6 "Assistant", "Segoe UI", Arial, sans-serif; overflow-x: clip; }
 img { max-width: 100%; display: block; }
+p, li { text-wrap: pretty; }
 .demo-strip { height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 16px; background: #070C22; color: #F6EEDD; font: 700 .875rem/1 "Assistant", Arial, sans-serif; position: relative; z-index: 50; }
 .demo-strip a { color: inherit; min-height: 36px; display: inline-flex; align-items: center; }
 .demo-strip a:focus-visible { outline: 3px solid #45D4FF; outline-offset: -3px; }
@@ -21,4 +24,18 @@ img { max-width: 100%; display: block; }
   .js [data-r].in { opacity: 1; transform: none; }
 }
 /* inside the site's screen the picture is already there: the live demo must not replay its own entrance over it */
-.embed header.hero, .embed header.hero *, .embed header.hero *::before, .embed header.hero *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+.embed header.hero, .embed header.hero *, .embed header.hero *::before, .embed header.hero *::after, .landed header.hero, .landed header.hero *, .landed header.hero *::before, .landed header.hero *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+.landed main > header.hero { view-transition-name: none !important; }
+html.landed::view-transition-group(root), html.landed::view-transition-new(root) { animation: none; }
+html.landed::view-transition-old(root) { animation: hold 1.2s both; mix-blend-mode: normal; z-index: 2; }
+html.landed::view-transition-image-pair(root) { isolation: auto; }
+@keyframes hold { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.landing { position: fixed; inset: 0; z-index: 99; overflow: hidden; pointer-events: none; }
+.landing img { position: absolute; top: 0; max-width: none; }
+
+/* the demo's own footer: a way on and a way back (hidden inside the main page) */
+.demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 18px 22px; background: #070C22; color: #F6EEDD; font-weight: 700; }
+.demo-foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.demo-foot a { color: inherit; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: .25em; }
+.demo-foot a:focus-visible { outline-color: #45D4FF; }
+.embed .demo-foot { display: none; }

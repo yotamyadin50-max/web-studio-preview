@@ -5,6 +5,7 @@
 // data-intro kinds:  text  = one line of text         lines = a paragraph (drawn line by line)
 //                    btn   = a button                  box   = a panel (background, border, radius)
 //                    frame = a screen with an <img>
+//                    shot = the hero's 3D object: its closed still picture, with a glowing silhouette as the wireframe
 // Timeline (seconds) is in TL below. The whole film is a pure function of time: frame(t).
 import * as T from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -45,6 +46,7 @@ function linesOf(el) {
   return out.map(l => ({ text: l.words.join(' '), left: l.left, right: l.right, top: l.top, bottom: l.bottom }));
 }
 
+const shotImg = el => el.querySelector('.shut img');
 /** draw one [data-intro] element into two canvases: the finished look and its wireframe */
 function paint(el, kind, rect, dpr) {
   const pad = 6, w = rect.width, h = rect.height, st = css(el);
@@ -94,6 +96,14 @@ function paint(el, kind, rect, dpr) {
     q.beginPath(); q.moveTo(w * .08, h * .1); q.lineTo(w * .92, h * .5); q.moveTo(w * .92, h * .1); q.lineTo(w * .08, h * .5); q.lineWidth = 1.2; q.strokeStyle = 'rgba(255,255,255,.6)'; q.stroke();
     wireBox(w * .08, h * .1, w * .84, h * .4, 6, .04); wireBox(w * .3, h * .58, w * .62, Math.max(6, h * .05), 4, .2); wireBox(w * .56, h * .7, w * .36, Math.max(8, h * .08), 6, .2);
   }
+  if (kind === 'shot') {
+    const img = shotImg(el);
+    if (img && img.naturalWidth) {
+      const k = Math.min(w / img.naturalWidth, h / img.naturalHeight), dw = img.naturalWidth * k, dh = img.naturalHeight * k; // same as object-fit: contain
+      for (const x of [g, q]) x.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      q.globalCompositeOperation = 'source-in'; q.fillStyle = 'rgba(255,255,255,.22)'; q.fillRect(-pad, -pad, w + pad * 2, h + pad * 2 + 6); q.globalCompositeOperation = 'source-over';
+    }
+  }
   return { fillC, wireC, pad, extra: 6 };
 }
 
@@ -116,15 +126,13 @@ function paintGround(W, H, dpr) {
   return c;
 }
 
-export async function playIntro({ overlay, root }) {
-  const canvas = overlay.querySelector('canvas');
+/** renderer and canvas are borrowed from the stage (js/stage.js) and given back when the film is over */
+export async function playIntro({ overlay, root, renderer, canvas }) {
   const hold = /[?&]introhold=1/.test(location.search);
-  let renderer;
-  try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); } catch (e) { throw new Error('intro: no WebGL'); }
   // everything the film draws must be loaded first (never longer than 1.5 s)
-  const imgs = [...document.querySelectorAll('[data-intro="frame"] img')];
+  const imgs = [...document.querySelectorAll('[data-intro="shot"] .shut img')];
   await Promise.race([Promise.all([document.fonts.ready, ...imgs.map(i => i.decode ? i.decode().catch(() => { }) : 0)]), new Promise(r => setTimeout(r, 1500))]);
-  if (scrollY > 4) { renderer.dispose(); return; }
+  if (scrollY > 4) return;
   overlay.classList.add('run');
 
   const W = document.documentElement.clientWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
@@ -219,7 +227,7 @@ export async function playIntro({ overlay, root }) {
     const finish = () => {
       if (ended) return; ended = true; cancelAnimationFrame(raf); clearTimeout(guard);
       overlay.classList.add('out'); off();
-      setTimeout(() => { composer.dispose(); rt.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); renderer.dispose(); resolve(); }, 460);
+      setTimeout(() => { composer.dispose(); rt.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); renderer.setRenderTarget(null); canvas.removeEventListener('webglcontextlost', finish); resolve(); }, 460);
     };
     // the film plays through: only Escape ends it early. Meanwhile the page underneath must not scroll away.
     const keep = e => e.preventDefault();
