@@ -16,7 +16,7 @@ const falloff = () => { const c = document.createElement('canvas'); c.width = c.
 /** what the metal mirrors. night: the devices. gold: the letters. day: the layers (bright paper studio) */
 export function studio(renderer, kind = 'night') {
   const s = new T.Scene(), map = falloff();
-  const dome = { night: ['#2A3769', '#0A0F26'], gold: ['#4A3524', '#2A1D18'], day: ['#FFF9EE', '#D9CBB0'] }[kind].map(c => new T.Color(c));
+  const dome = { night: ['#2A3769', '#0A0F26'], gold: ['#6A4A28', '#5E4120'], day: ['#FFF9EE', '#D9CBB0'] }[kind].map(c => new T.Color(c));
   const ball = new T.SphereGeometry(80, 48, 24), p = ball.attributes.position, col = new Float32Array(p.count * 3), c = new T.Color();
   for (let i = 0; i < p.count; i++) { c.copy(dome[1]).lerp(dome[0], T.MathUtils.smoothstep(p.getY(i) / 80, -.5, .7)); col.set([c.r, c.g, c.b], i * 3); }
   ball.setAttribute('color', new T.BufferAttribute(col, 3)); s.add(new T.Mesh(ball, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
@@ -34,7 +34,7 @@ export function studio(renderer, kind = 'night') {
     soft(16, 60, 50, 2, 22, '#FFD9A0', 9);
     // the wall in front: tall panels with dark gaps, so a flat letter face runs from pale to deep as it turns
     soft(30, 64, -26, 6, 50, '#FFF3DC', 2.7); soft(14, 60, 0, 4, 58, '#FFE9C4', 1.3); soft(26, 54, 24, 8, 50, '#FFF0D6', 1.9);
-    soft(100, 22, 0, -36, 34, '#D9B06A', 1.7);     // warm bounce from below
+    soft(110, 34, 0, -34, 36, '#E0B468', 2.3);     // warm bounce from below
     soft(26, 40, -40, -26, 22, '#6E8FE0', 1.4);    // weak cool fill, left and below: the sides read bronze, not black
   } else {
     soft(80, 30, 0, 46, 14, '#FFFFFF', 5); soft(26, 60, -48, 10, 16, '#BFD3FF', 2.4); soft(22, 60, 48, 8, 18, '#FFE2BC', 2.6); soft(12, 60, -16, 14, 52, '#FFFFFF', 3);
@@ -193,7 +193,7 @@ export function desk() {
 
 /* ---------- the golden letters ---------- */
 /** letters.json -> one group per line, centred, 1 = height of 100 font units. Every letter is its own mesh, right to left. */
-export function letters(data, { depth = .9, curve = 12, track = .32, pair = .55 } = {}) {
+export function letters(data, { depth = .6, curve = 12, track = .32, pair = .55 } = {}) {
   const mat = new T.MeshStandardMaterial({ color: '#E8C078', metalness: 1, roughness: .32 }), geo = {};
   for (const ch in data.glyphs) {
     const p = new T.ShapePath();

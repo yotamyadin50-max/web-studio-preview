@@ -15,7 +15,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, lerp, range, ease, easeInOut, smooth } from './util.js';
 
 const TL = { firstBlock: .15, buildEnd: 2.1, flyStart: 2.15, flyEnd: 3.5, fadeStart: 3.5, end: 3.95 };
-const C = { bg: '#070C22', space: '#040716', cyan: '#45D4FF', gold: '#FFC45C', cream: '#F6EEDD' };
+const C = { bg: '#070C22', space: '#040716', cyan: '#45D4FF', gold: getComputedStyle(document.documentElement).getPropertyValue('--action').trim() || '#FFC45C', cream: '#F6EEDD' };
 const FOV = 32, GAP = 7, BASE = 10;
 
 const css = el => getComputedStyle(el);

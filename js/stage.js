@@ -76,7 +76,7 @@ export function startStage({ calm }) {
   }
   function die() {
     if (dead) return; dead = true; cancelAnimationFrame(raf); canvas.remove(); const f = views.fly, to = f && f.active() && f.state().href; if (f) f.stop(); if (to) location.href = to; // lost in the middle of a flight: open the demo now
-    Object.values(views).forEach(v => { v.host.classList.remove('is-3d'); if (v.shot) v.shot.remove(); }); root.classList.add('still-3d'); r.dispose();
+    Object.values(views).forEach(v => { v.host.classList.remove('is-3d'); v.host.style.opacity = ''; if (v.shot) v.shot.remove(); }); root.classList.add('still-3d'); r.dispose();
   }
   canvas.addEventListener('webglcontextlost', die);
   let asked = false; const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; pick(); }); } };
@@ -106,6 +106,12 @@ export function startStage({ calm }) {
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(), REST = .36, LIMIT = [-.75, 1.15];
     const d = desk(), { L, P } = d.userData, ids = ['barber', 'cakes', 'garden'], pics = {}, openEase = bezier(.42, 0, .28, 1);
     d.position.set(1.9, 0, 0); const turn = new T.Group(); turn.add(d); scene.add(turn); scene.environment = light('night'); ownLight(scene, scene.environment);
+    // the outer corners of both devices, seen from the turning desk
+    const EDGE = .988, at = new T.Vector3(), corners = []; turn.updateMatrixWorld(true);
+    for (const o of [L, P]) { // the vertices that stick out furthest in 24 directions, low and high
+      const all = []; o.traverse(m => { if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i += 2) all.push(new T.Vector3().fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld)); });
+      for (let a = 0; a < 24; a++) for (const up of [-.4, .4]) { const cx = Math.cos(a * Math.PI / 12), cz = Math.sin(a * Math.PI / 12); let best = null, far = -1e9; for (const p of all) { const d = p.x * cx + p.z * cz + p.y * up; if (d > far) { far = d; best = p; } } corners.push(best); }
+    }
     // t = clock of the opening (ms), y = turn, vy = speed, lean = follows the mouse, wipe = clock of a demo change
     const s = { t: 0, open: false, y: REST, vy: 0, base: 0, tilt: 0, tilt0: 0, lean: 0, leanTo: 0, idle: 1e9, back: null, held: false, wipe: null, cur: 'barber' };
     const A = L.userData.screen.material.uniforms, B = P.userData.screen.material.uniforms, spill = L.userData.spill.material;
@@ -127,7 +133,16 @@ export function startStage({ calm }) {
         face('barber'); apply(); v.ready = true;
       },
       // the frame grows a little when the desk is turned far, so nothing ever touches the edge
-      fit(w, h) { const a = Math.max(0, Math.abs(s.y - .2) - .2), far = a * a / (a + .2); fit(camera, w, h, { halfW: 24 + far * 9, halfH: 12.6 + far * 3, x: -.9, y: 7.9, high: .13 }); },
+      // and near the front view, where the phone stands widest, the picture slides aside, then pulls back, just enough to keep both whole
+      fit(w, h) {
+        const a = Math.max(0, Math.abs(s.y - .2) - .2), far = a * a / (a + .2), box = { halfW: 24 + far * 9, halfH: 12.6 + far * 3, x: -.9, y: 7.9, high: .13 }; turn.updateMatrixWorld();
+        for (let i = 0; i < 4; i++) {
+          fit(camera, w, h, box); let l = 1, r = -1, d = 1, u = -1; for (const c of corners) { at.copy(c).applyMatrix4(turn.matrixWorld).project(camera); l = Math.min(l, at.x); r = Math.max(r, at.x); d = Math.min(d, at.y); u = Math.max(u, at.y); }
+          const need = Math.max(r - l, u - d) / (2 * EDGE); if (need > 1.0005) { box.halfW *= need; box.halfH *= need; continue; }
+          const aside = Math.max(0, -EDGE - l) - Math.max(0, r - EDGE), up = Math.max(0, -EDGE - d) - Math.max(0, u - EDGE), m = camera.projectionMatrix;
+          if (aside || up) { m.elements[8] -= aside; m.elements[9] -= up; camera.projectionMatrixInverse.copy(m).invert(); } break;
+        }
+      },
       arrive() { if (!s.open && !HOLD && s.go) { s.open = true; if (scrollY > innerHeight * .6) s.t = 1e4; } },
       frame(dt) {
         let on = s.held; const quiet = calm();
@@ -227,7 +242,7 @@ export function startStage({ calm }) {
       host, scene, camera, ready: false,
       async build() { const data = await (await fetch('img/3d/letters.json')).json(); word = letters(data, { curve: small ? 7 : 12 }); out = word.userData; scene.add(word); if (!HOLD && !calm()) s.lx = s.tx = 26; else s.clock = 1e4; apply(); v.ready = true; },
       fit(w, h) { fit(camera, w, h, { halfW: w < 640 ? out.size.x / 2 * 1.13 + .7 : out.size.x / 2 + 2, halfH: out.size.y / 2 + 1.6, high: 0 }); },
-      arrive() { if (!s.on && !HOLD && v.seen >= .5) s.on = true; else if (s.on && !HOLD) again(); },
+      arrive() { if (!s.on && !HOLD && v.seen >= .35) s.on = true; else if (s.on && !HOLD) again(); },
       frame(dt) {
         let on = false;
         if (calm() && s.on && (s.clock < 3600 || s.sweep >= 0)) { s.clock = 1e4; s.sweep = -1; s.lx = s.tx = REST; s.ly = s.ty = 3; s.lx_v = s.ly_v = 0; on = true; } // paused: the finished letters
@@ -245,7 +260,8 @@ export function startStage({ calm }) {
     function apply() {
       out.list.forEach((m, i) => { const k = unhurried(range(s.clock, m.userData.order * 55, m.userData.order * 55 + 1050)); m.position.y = -.35 * (1 - k); m.rotation.y = 1.15 * (1 - k); });
       const up = smooth(range(s.clock, 0, 900)); scene.environmentIntensity = lerp(.35, 1, up); lamp.intensity = 170 * up; cool.intensity = .7 * smooth(range(s.clock, 1000, 2000));
-      scene.environmentRotation.set(-s.ly / 11 * .1, s.lx / 24 * .55, 0); lamp.position.set(s.lx, s.ly, 14); // the whole studio slides with the lamp: the highlight really travels word.rotation.set(-s.ly / 11 * .05, .04 + clamp(s.lx / 24, -1, 1) * .16, 0);
+      scene.environmentRotation.set(-s.ly / 11 * .1, s.lx / 24 * .55, 0); lamp.position.set(s.lx, s.ly, 14); // the whole studio slides with the lamp: the highlight really travels
+      word.rotation.set(-s.ly / 11 * .04, .02 + clamp(s.lx / 24, -1, 1) * .1, 0); host.style.opacity = up; // before the section is reached the letters are not there yet
     }
     (host.closest('section') || host).addEventListener('pointermove', e => {
       if (!v.ready || dead || calm() || (e.pointerType !== 'mouse' && !host.contains(e.target))) return;
