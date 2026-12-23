@@ -12,10 +12,25 @@ const calm = () => reduce.matches || paused;
 
 /** mail buttons and visible addresses, from config.js */
 function mail() {
-  const enc = encodeURIComponent, page = document.body.dataset.page;
-  const href = `mailto:${S.email}?subject=${enc(page === 'doc' ? S.a11ySubject : S.mailSubject)}&body=${enc(page === 'doc' ? S.a11yBody : S.mailBody)}`;
+  // mail apps want CRLF line breaks; the invisible U+200F mark makes every Hebrew line read right to left
+  const enc = t => encodeURIComponent(t.replace(/^(?=.)/gm, '\u200f').replace(/\n/g, '\r\n')), page = document.body.dataset.page;
+  const subj = t => encodeURIComponent(t);
+  const href = `mailto:${S.email}?subject=${subj(page === 'doc' ? S.a11ySubject : S.mailSubject)}&body=${enc(page === 'doc' ? S.a11yBody : S.mailBody)}`;
   $$('[data-mail]').forEach(a => a.href = href);
   $$('[data-email]').forEach(b => b.textContent = S.email);
+  // for computers with no mail app: copy the address
+  $$('[data-copy]').forEach(b => {
+    const note = b.nextElementSibling; let timer = 0;
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(S.email); }
+      catch (e) {
+        const t = document.createElement('textarea'); t.value = S.email; t.style.cssText = 'position:fixed;opacity:0';
+        document.body.append(t); t.select(); const done = document.execCommand('copy'); t.remove();
+        if (!done) return;
+      }
+      note.textContent = 'הועתק'; clearTimeout(timer); timer = setTimeout(() => { note.textContent = ''; }, 2500);
+    });
+  });
 }
 
 /** header becomes solid after the first screen; mobile bar shows after the hero and hides at the contact block */
@@ -72,26 +87,56 @@ function tilt() {
   });
 }
 
+const SWAP = 400, HOLD = 3000; // ms: the wipe between two demos, and how often the hero moves to the next one
+
+/** loads and decodes a picture ahead of time, so a switch never waits */
+const warm = (src, like) => {
+  const i = new Image();
+  if (like) { i.sizes = like.sizes; i.srcset = src; } else i.src = src;
+  i.decode().catch(() => { });
+};
+
+/** the old picture stays on screen until the new one is decoded, then the new one wipes in over it */
+function swapImg(old, attrs, isStale, take, before) {
+  const next = old.cloneNode();
+  next.removeAttribute('id'); next.loading = 'eager'; Object.assign(next, attrs); // a lazy image outside the page would never load
+  next.decode().catch(() => { }).then(() => {
+    if (isStale() || !next.naturalWidth) return;
+    next.classList.add('incoming'); old.after(next);
+    if (old.id) { next.id = old.id; old.removeAttribute('id'); }
+    take(next);
+    const end = () => {
+      if (before) before();
+      while (next.previousElementSibling && next.previousElementSibling.tagName === 'IMG') next.previousElementSibling.remove();
+      next.classList.remove('incoming');
+    };
+    if (reduce.matches) return end();
+    next.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: SWAP, easing: 'cubic-bezier(.3, .7, .2, 1)' }).finished.then(end, end);
+  });
+}
+
 /** hero: the computer and the phone switch between the three demos (buttons, and by itself every few seconds) */
 function heroSwitch() {
   const stage = $('.hero-stage'); if (!stage) return;
-  const wide = $('#hero-wide'), tall = $('#hero-tall'), btns = $$('[data-hero-demo]'), ids = btns.map(b => b.dataset.heroDemo);
-  let cur = 0, timer = 0, touched = false;
+  let wide = $('#hero-wide'), tall = $('#hero-tall');
+  const btns = $$('[data-hero-demo]'), ids = btns.map(b => b.dataset.heroDemo);
+  let cur = 0, timer = 0, turn = 0, seen = true;
   const set = id => `img/posters/${id}-800.webp 800w, img/posters/${id}-1280.webp 1280w`;
+  const preload = () => ids.forEach(id => { warm(set(id), wide); warm(`img/posters/${id}-390.webp`); });
   function show(i) {
     if (i === cur) return; cur = i;
+    const mine = ++turn, stale = () => mine !== turn, id = ids[i], name = $(`.demo[data-demo="${id}"] h3`);
     btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-    stage.classList.add('is-swapping');
-    setTimeout(() => {
-      wide.srcset = set(ids[i]); wide.src = `img/posters/${ids[i]}-1280.webp`; tall.src = `img/posters/${ids[i]}-390.webp`;
-      const alt = $(`#demo-poster`) && $(`.demo[data-demo="${ids[i]}"] h3`);
-      if (alt) { wide.alt = `הדגמה: ${alt.textContent}, במחשב`; tall.alt = `הדגמה: ${alt.textContent}, בטלפון`; }
-      tall.style.animation = 'none'; void tall.offsetWidth; tall.style.animation = '';
-      stage.classList.remove('is-swapping');
-    }, reduce.matches ? 0 : 360);
+    stage.classList.remove('is-swapping'); void stage.offsetWidth; stage.classList.add('is-swapping');
+    const wideNew = { srcset: set(id), src: `img/posters/${id}-1280.webp` }, tallNew = { src: `img/posters/${id}-390.webp` };
+    if (name) { wideNew.alt = `הדגמה: ${name.textContent}, במחשב`; tallNew.alt = `הדגמה: ${name.textContent}, בטלפון`; }
+    swapImg(wide, wideNew, stale, el => { wide = el; });
+    swapImg(tall, tallNew, stale, el => { tall = el; });
   }
-  btns.forEach((b, i) => b.addEventListener('click', () => { touched = true; show(i); }));
-  const auto = () => { clearInterval(timer); timer = setInterval(() => { if (!touched && !calm() && !document.hidden && scrollY < innerHeight * .6) show((cur + 1) % ids.length); }, 6500); };
+  const auto = () => { clearInterval(timer); timer = setInterval(() => { if (seen && !calm() && !document.hidden && !root.classList.contains('intro-on')) show((cur + 1) % ids.length); }, HOLD); };
+  btns.forEach((b, i) => b.addEventListener('click', () => { show(i); auto(); })); // a tap answers at once and restarts the clock
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .25 }).observe(stage);
+  if (document.readyState === 'complete') preload(); else addEventListener('load', preload, { once: true });
   auto();
 }
 
@@ -114,7 +159,8 @@ function how(scroll) {
 /** #demos: tabs, the device that changes shape, and the real demo inside it (iframe on desktop only) */
 function demos() {
   const ui = $('.demos-ui'); if (!ui) return;
-  const tabs = $$('.demo-tabs [role=tab]'), cards = $$('.demo'), device = $('.device'), screen = $('.device-screen'), poster = $('#demo-poster'), mate = $('#demo-mate'), tryBtn = $('.device-try'), shapes = $$('[data-shape]', $('.demo-tools'));
+  const tabs = $$('.demo-tabs [role=tab]'), cards = $$('.demo'), device = $('.device'), screen = $('.device-screen'), tryBtn = $('.device-try'), shapes = $$('[data-shape]', $('.demo-tools'));
+  let poster = $('#demo-poster'), mate = $('#demo-mate'), turn = 0;
   const ids = tabs.map(t => t.dataset.demo), path = id => (S.demos.find(d => d.id === id) || {}).path;
   let cur = Math.max(0, tabs.findIndex(t => t.getAttribute('aria-selected') === 'true')), shape = 'phone', frame = null, near = false;
   const useFrame = () => fine.matches && innerWidth >= 1024;
@@ -134,19 +180,21 @@ function demos() {
     });
     screen.insertBefore(frame, tryBtn); fit();
   }
+  const posterFor = () => ({ src: `img/posters/${ids[cur]}-${shape === 'phone' ? '390' : '1280'}.webp`, alt: `הדגמה של אתר: ${$('h3', cards[cur]).textContent}, עסק מומצא. המסך הראשון ${shape === 'phone' ? 'בטלפון' : 'במחשב'}` });
   function setPoster() {
-    const id = ids[cur], name = $('h3', cards[cur]).textContent;
-    poster.src = `img/posters/${id}-${shape === 'phone' ? '390' : '1280'}.webp`;
-    mate.src = `img/posters/${id}-390.webp`;
-    poster.alt = `הדגמה של אתר: ${name}, עסק מומצא. המסך הראשון ${shape === 'phone' ? 'בטלפון' : 'במחשב'}`;
+    Object.assign(poster, posterFor());
+    mate.src = `img/posters/${ids[cur]}-390.webp`;
   }
+  const preload = () => ids.forEach(id => { warm(`img/posters/${id}-390.webp`); warm(`img/posters/${id}-1280.webp`); });
   function show(i, focus) {
     i = (i + ids.length) % ids.length; if (i === cur) return; cur = i;
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
     cards.forEach((c, k) => c.classList.toggle('is-active', k === i));
     if (focus) tabs[i].focus();
-    device.classList.add('is-swapping');
-    setTimeout(() => { setPoster(); load(); device.classList.remove('is-swapping'); }, reduce.matches ? 0 : 320);
+    const mine = ++turn, stale = () => mine !== turn;
+    // the new poster wipes in over the old demo, and only then the live demo is replaced
+    swapImg(poster, posterFor(), stale, el => { poster = el; }, () => { if (!stale()) load(); });
+    swapImg(mate, { src: `img/posters/${ids[cur]}-390.webp` }, stale, el => { mate = el; });
   }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => show(i));
@@ -172,7 +220,7 @@ function demos() {
   screen.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   screen.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(cur + (dx > 0 ? 1 : -1)); }, { passive: true });
   addEventListener('resize', () => { if (!!frame !== (near && useFrame())) load(); else fit(); });
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { const n = es[0].isIntersecting; if (n !== near) { near = n; load(); } }, { rootMargin: '60% 0px' }).observe(ui);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { const n = es[0].isIntersecting; if (n !== near) { near = n; if (n) preload(); load(); } }, { rootMargin: '60% 0px' }).observe(ui);
 }
 
 /** FAQ: only one answer open at a time */

@@ -128,7 +128,7 @@ button { font: inherit; }
 .live .glow { animation: breathe 7s ease-in-out infinite alternate; }
 @keyframes breathe { to { transform: scale(1.08); opacity: .8; } }
 /* a tall capture of a page that scrolls slowly inside a screen (looks alive without loading the site) */
-.live .page-scroll { animation: pagescroll 16s cubic-bezier(.45, 0, .55, 1) 1.5s infinite alternate; }
+.live .page-scroll { animation: pagescroll 7s cubic-bezier(.45, 0, .55, 1) .3s infinite alternate; }
 @keyframes pagescroll { 0%, 6% { transform: none; } 94%, 100% { transform: translateY(calc(-100% + var(--sh, 300px))); } }
 
 /* ---------- 3. motion utilities (rule: every section and every page uses at least one; see HANDOFF) ---------- */
@@ -192,9 +192,9 @@ button { font: inherit; }
 .hero-switch { position: relative; width: max-content; margin: 16px 0 0 auto; display: flex; gap: 4px; padding: 4px; border-radius: 28px; background: rgba(16, 27, 74, .8); box-shadow: 0 0 0 1px var(--line); }
 .hero-switch button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: transparent; color: var(--dim); font-weight: 700; font-size: 1rem; cursor: pointer; transition: background-color .25s, color .25s; }
 .hero-switch button[aria-pressed="true"] { background: var(--cream); color: var(--ink); }
-/* changing the demo: the screens close like a blind and open on the next site */
-.browser-screen img, .phone-screen img { transition: clip-path .35s var(--ease), opacity .2s linear; clip-path: inset(0); }
-.hero-stage.is-swapping .browser-screen img, .hero-stage.is-swapping .phone-screen img { clip-path: inset(0 0 100% 0); opacity: .4; }
+/* changing the demo: the next site wipes in over the current one (swapImg in main.js), so a screen is never empty */
+.browser-screen, .phone-screen { position: relative; isolation: isolate; } /* isolate: the incoming picture must not climb over the phone */
+.browser-screen img.incoming, .phone-screen img.incoming, .device-screen img.incoming { position: absolute; inset: 0 0 auto 0; z-index: 2; }
 @media (min-width: 1024px) {
   .hero { display: grid; align-items: center; padding-top: var(--header-h); padding-bottom: 0; }
   .hero-grid { grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: center; }
@@ -315,7 +315,6 @@ html:not(.js) .demo { opacity: 1; visibility: visible; transform: none; grid-are
 .device-try { position: absolute; inset: auto 0 14px 0; margin: auto; width: max-content; max-width: 92%; min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: rgba(7, 12, 34, .88); color: var(--cream); font: 700 .9375rem/1 var(--sans); cursor: pointer; box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(0, 0, 0, .5); }
 .device:not(.is-locked) .device-try { display: none; }
 .device:not(.is-locked) { box-shadow: var(--shadow), 0 0 0 3px var(--gold); }
-.device.is-swapping .device-screen > * { opacity: 0; transition: opacity .15s linear; }
 .demos-after { margin-top: var(--s6); display: grid; gap: var(--s3); justify-items: start; }
 @media (min-width: 1024px) {
   .demos { padding-block: 88px; }
@@ -400,6 +399,11 @@ html:not(.js) .demo { opacity: 1; visibility: visible; transform: none; grid-are
 .contact h2 { font-size: var(--h1); line-height: 1.06; }
 .contact .btn { width: 100%; }
 .addr-big { font-size: 1.25rem; font-weight: 700; }
+.copy-row { display: flex; align-items: center; gap: 12px; margin-block: 0; }
+.copy-mail { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: transparent; color: var(--cream); font: 700 .9375rem/1 var(--sans); cursor: pointer; }
+.copy-mail:hover { border-color: var(--cream); }
+.copy-row [role=status] { color: var(--cyan); font-weight: 700; }
+html:not(.js) .copy-row, .no-mail .copy-row { display: none; }
 .blank-site { border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
 .blank-body { --brand: var(--gold); --on: var(--ink); position: relative; isolation: isolate; aspect-ratio: 16 / 11; display: grid; align-content: end; justify-items: start; gap: 14px; padding: 8%; transition: background-color .5s; }
 .blank-body[data-biz="cakes"] { --brand: #F4DDE1; --on: #2C0F27; background: #2C0F27; }
@@ -436,7 +440,7 @@ html:not(.js) .demo { opacity: 1; visibility: visible; transform: none; grid-are
 @view-transition { navigation: auto; }
 /* hero: a line of light sweeps the screens while the next demo builds */
 .scan { position: absolute; inset: 0 auto 0 0; width: 3px; border-radius: 3px; background: var(--cyan); box-shadow: 0 0 24px 6px rgba(69, 212, 255, .7); opacity: 0; pointer-events: none; z-index: 3; }
-.hero-stage.is-swapping .scan { animation: scan .75s var(--ease); }
+.hero-stage.is-swapping .scan { animation: scan .45s var(--ease); }
 @keyframes scan { 0% { left: 100%; opacity: 1; } 100% { left: 0; opacity: 0; } }
 /* how: cursor + paper plane, the built site, the tick */
 .mail-card { position: relative; }
@@ -452,14 +456,11 @@ html:not(.js) .demo { opacity: 1; visibility: visible; transform: none; grid-are
 .decide-card.yes svg { color: var(--gold); }
 .decide-card path { stroke-dasharray: 1; transition: stroke-dashoffset .7s var(--ease) .35s; }
 .js .how-sticky:not([data-step="3"]) .decide-card path { stroke-dashoffset: 1; }
-/* demos: arrows, and the screen wipes to the next site */
+/* demos: arrows */
 .demo-controls { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .demo-arrows { display: flex; gap: 6px; }
 .demo-arrows button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--cream); font-size: 1.3rem; cursor: pointer; transition: background-color .25s, color .25s, transform .25s var(--ease); }
 .demo-arrows button:hover { background: var(--gold); color: var(--ink); transform: scale(1.08); }
-.device-screen::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(160deg, var(--blue), var(--surface-2) 55%, var(--bg)); transform: translateY(101%); }
-.device.is-swapping .device-screen::after { animation: curtain .65s var(--ease); }
-@keyframes curtain { 0% { transform: translateY(101%); } 45%, 55% { transform: none; } 100% { transform: translateY(-101%); } }
 /* packages: the second card is the first one plus a layer */
 .pk-plus { isolation: isolate; margin-bottom: 26px; }
 .under { position: absolute; inset: auto 16px -13px 16px; height: 40px; z-index: -1; border-radius: 0 0 var(--radius) var(--radius); background: var(--gold); opacity: .85; transition: transform .7s var(--ease) .7s; }
